@@ -1,0 +1,3824 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estate Planning Workbook (Beta)</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-elevated: #FFFFFF;
+    --ink: #1A1F2E;
+    --ink-soft: #4A5063;
+    --ink-faint: #8B8F9D;
+    --rule: #E5DFD3;
+    --rule-soft: #F0EBE0;
+    --accent: #826E54;
+    --accent-soft: #B8A88C;
+    --warning: #B85450;
+    --success: #6B8E5A;
+
+    --serif: 'Charter', 'Iowan Old Style', 'Palatino Linotype', 'Palatino', 'Georgia', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+    --mono: 'SF Mono', 'Menlo', 'Consolas', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Top Navigation ---------- */
+  .topnav {
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .topnav-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .brand-subtitle {
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+  .save-indicator {
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    transition: opacity 0.4s;
+  }
+  .save-indicator.saving { color: var(--accent); }
+  .save-indicator.saved { color: var(--success); }
+
+  /* ---------- Mode Tabs ---------- */
+  .modetabs {
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    position: sticky;
+    top: 60px;
+    z-index: 99;
+  }
+  .modetabs-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+  }
+  .modetab {
+    font-family: var(--sans);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    background: transparent;
+    border: none;
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    margin-right: 8px;
+  }
+  .modetab:hover { color: var(--ink-soft); }
+  .modetab.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 48px;
+  }
+  .sidebar {
+    padding-top: 36px;
+    position: sticky;
+    top: 110px;
+    align-self: start;
+    height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    padding-left: 12px;
+  }
+  .sidebar-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 32px;
+  }
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+  }
+  .sidebar-link:hover {
+    background: var(--rule-soft);
+    color: var(--ink);
+  }
+  .sidebar-link.active {
+    background: var(--rule-soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .completion-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rule);
+    flex-shrink: 0;
+  }
+  .completion-dot.partial { background: var(--accent-soft); }
+  .completion-dot.complete { background: var(--success); }
+
+  /* ---------- Main Content ---------- */
+  .content {
+    padding: 36px 0 120px;
+    max-width: 580px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-eyebrow {
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .section-description {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin: 0 0 36px;
+    font-style: italic;
+  }
+
+  .subsection {
+    margin: 36px 0;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .subsection:last-child { border-bottom: none; }
+  .subsection-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .subsection-note {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin: 0 0 20px;
+  }
+
+  /* ---------- Form Elements ---------- */
+  .field {
+    margin-bottom: 18px;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .field-row-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 18px;
+  }
+  label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  label .req {
+    color: var(--accent);
+    margin-left: 2px;
+  }
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  input[type="email"],
+  input[type="tel"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 10px 12px;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(130, 110, 84, 0.12);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.5;
+  }
+  .field-help {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* ---------- Repeating Items ---------- */
+  .item-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .item-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .item-card-title {
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+  .item-remove {
+    background: transparent;
+    border: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .item-remove:hover {
+    color: var(--warning);
+    background: rgba(184, 84, 80, 0.08);
+  }
+  .add-item-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--rule);
+    border-radius: 4px;
+    padding: 12px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: 8px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .add-item-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ---------- Decisions: Framework Cards ---------- */
+  .framework {
+    background: var(--rule-soft);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .framework-title {
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .framework-body {
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .framework-body p { margin: 0 0 10px; }
+  .framework-body p:last-child { margin: 0; }
+  .framework-body ul {
+    margin: 8px 0;
+    padding-left: 20px;
+  }
+  .framework-body li {
+    margin-bottom: 4px;
+  }
+
+  /* ---------- Print Section ---------- */
+  .print-options {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    padding: 24px;
+    border-radius: 4px;
+    margin: 24px 0;
+  }
+  .print-button {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    padding: 12px 24px;
+    font-family: var(--sans);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    border-radius: 3px;
+    margin-right: 12px;
+    transition: background 0.15s;
+  }
+  .print-button:hover { background: var(--accent); }
+  .print-button.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+  .print-button.secondary:hover {
+    background: var(--rule-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* ---------- Pre-populated indicator ---------- */
+  .prefilled {
+    border-left: 2px solid var(--accent-soft);
+    padding-left: 8px;
+    margin-left: -10px;
+  }
+  .prefilled-tag {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    background: rgba(130, 110, 84, 0.1);
+    padding: 1px 6px;
+    border-radius: 2px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* ---------- Notes section ---------- */
+  .notes-area {
+    margin-bottom: 32px;
+  }
+  .notes-area textarea {
+    min-height: 240px;
+  }
+
+  /* ---------- Required-field tracking ---------- */
+  .required-chip {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--warning);
+    background: rgba(184, 84, 80, 0.08);
+    border: 1px solid rgba(184, 84, 80, 0.25);
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .required-chip:hover { background: rgba(184, 84, 80, 0.14); }
+  .required-chip.complete {
+    color: var(--success);
+    background: rgba(107, 142, 90, 0.08);
+    border-color: rgba(107, 142, 90, 0.25);
+  }
+  .required-panel {
+    position: fixed;
+    top: 64px;
+    right: max(32px, calc(50vw - 408px));
+    width: 320px;
+    max-height: 60vh;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: 0 12px 32px rgba(26, 31, 46, 0.12);
+    z-index: 200;
+    padding: 14px 0 16px;
+    display: none;
+  }
+  .required-panel.open { display: block; }
+  .required-panel-title {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    padding: 0 16px 10px;
+    border-bottom: 1px solid var(--rule-soft);
+    margin-bottom: 6px;
+  }
+  .required-panel-group { padding: 4px 0 8px; }
+  .required-panel-group-title {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    padding: 8px 16px 4px;
+    font-weight: 600;
+  }
+  .required-panel-item {
+    display: block;
+    padding: 6px 16px;
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s;
+  }
+  .required-panel-item:hover { background: var(--rule-soft); color: var(--ink); }
+  .required-panel-empty {
+    padding: 14px 16px;
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+  .field.missing input,
+  .field.missing textarea,
+  .field.missing select {
+    border-left: 3px solid var(--warning);
+  }
+  .field.missing label .req {
+    color: var(--warning);
+    font-weight: 700;
+  }
+
+  /* ---------- Backups ---------- */
+  .backup-list { margin-top: 4px; }
+  .backup-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    margin-bottom: 6px;
+    background: var(--bg-elevated);
+    gap: 12px;
+  }
+  .backup-row-meta {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .backup-row-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .backup-restore-btn {
+    background: transparent;
+    border: 1px solid var(--rule);
+    padding: 6px 14px;
+    font-family: var(--sans);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: border-color 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .backup-restore-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .backup-empty {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink-faint);
+    font-size: 14px;
+    padding: 12px 0;
+  }
+
+  /* ---------- Institution Directory ---------- */
+  .institution-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 3px 3px 0;
+    margin-bottom: 10px;
+  }
+  .institution-card-header {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .institution-card-row {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .institution-card-label {
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+    flex-shrink: 0;
+    width: 64px;
+  }
+  .institution-card-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .institution-card-role {
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .institution-card-verify {
+    font-family: var(--sans);
+    font-size: 9px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .institution-empty {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-faint);
+    padding: 12px 0;
+  }
+
+  /* ---------- N/A field state ---------- */
+  .field { position: relative; }
+  .na-toggle {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-faint);
+    font-family: var(--sans);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    z-index: 2;
+  }
+  .na-toggle:hover {
+    color: var(--accent);
+    border-color: var(--rule);
+  }
+  .field.na > input,
+  .field.na > textarea,
+  .field.na > select,
+  .field.na > label,
+  .field.na > .field-help {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .field.na .na-toggle {
+    opacity: 1;
+    pointer-events: auto;
+    color: var(--accent);
+    border-color: var(--accent-soft);
+    background: rgba(130, 110, 84, 0.06);
+  }
+
+  /* ---------- Section reviewed stamp ---------- */
+  .section-review {
+    margin-top: 36px;
+    padding: 14px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--rule-soft);
+  }
+  .section-review label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0;
+    font-weight: 400;
+  }
+  .section-review input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--success);
+    cursor: pointer;
+  }
+  .section-review.reviewed { border-color: var(--success); background: rgba(107, 142, 90, 0.06); }
+  .section-review.reviewed label { color: var(--success); font-weight: 600; }
+
+  /* ---------- Sidebar counts ---------- */
+  .sidebar-link-label {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sidebar-link-count {
+    font-family: var(--sans);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .sidebar-link-count.complete { color: var(--success); font-weight: 600; }
+
+  /* ---------- Status chip & panel ---------- */
+  .status-chip {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    background: rgba(130, 110, 84, 0.06);
+    border: 1px solid var(--rule);
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .status-chip:hover {
+    background: rgba(130, 110, 84, 0.14);
+    border-color: var(--accent-soft);
+  }
+  .status-chip.complete {
+    color: var(--success);
+    border-color: rgba(107, 142, 90, 0.3);
+    background: rgba(107, 142, 90, 0.08);
+  }
+  .status-panel {
+    position: fixed;
+    top: 64px;
+    right: max(32px, calc(50vw - 408px));
+    width: 360px;
+    max-height: 72vh;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: 0 12px 32px rgba(26, 31, 46, 0.12);
+    z-index: 200;
+    padding: 14px 0 16px;
+    display: none;
+  }
+  .status-panel.open { display: block; }
+  .status-panel-title {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    padding: 0 16px 10px;
+    border-bottom: 1px solid var(--rule-soft);
+    margin-bottom: 0;
+  }
+  .status-overall {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .status-overall-pct {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .status-overall-detail {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+  .status-bar-track {
+    background: var(--rule-soft);
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .status-bar-fill {
+    background: var(--accent);
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .status-bar-fill.complete { background: var(--success); }
+  .status-group { padding: 4px 0 6px; }
+  .status-group-title {
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    padding: 10px 16px 4px;
+    font-weight: 600;
+  }
+  .status-row {
+    display: block;
+    padding: 8px 16px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s;
+  }
+  .status-row:hover { background: var(--rule-soft); }
+  .status-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    gap: 12px;
+  }
+  .status-row-label {
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .status-row-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .status-row-count.complete { color: var(--success); font-weight: 600; }
+
+  /* ---------- Print Stylesheet ---------- */
+  @media print {
+    .topnav, .modetabs, .sidebar, .add-item-btn, .item-remove, .print-options,
+    .required-panel, .status-panel, .na-toggle, .section-review {
+      display: none !important;
+    }
+    .field.na > input,
+    .field.na > textarea,
+    .field.na > select,
+    .field.na > label { opacity: 0.55 !important; }
+    .layout {
+      display: block;
+      max-width: 100%;
+      padding: 0;
+    }
+    .content {
+      max-width: 100%;
+      padding: 0;
+    }
+    body { background: white; font-size: 11pt; }
+    .section { display: block !important; page-break-after: always; }
+    .section-title { font-size: 22pt; }
+    .subsection { page-break-inside: avoid; }
+    .item-card { page-break-inside: avoid; box-shadow: none; }
+    input, textarea, select {
+      border: 1px solid #999 !important;
+      background: white !important;
+      page-break-inside: avoid;
+    }
+    .framework { display: none; }
+    .field-help { display: none; }
+    .prefilled-tag { display: none; }
+    @page { margin: 0.75in; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .sidebar {
+      position: relative;
+      top: 0;
+      height: auto;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .field-row, .field-row-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <span class="brand-title">Estate Planning Workbook</span>
+      <span class="brand-subtitle">Beta â€” your data stays in your browser</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="status-chip" id="statusChip" onclick="toggleStatusPanel(event)">0% complete</button>
+      <button class="required-chip complete" id="requiredChip" onclick="toggleRequiredPanel(event)">All required complete</button>
+      
+      <a href="mailto:gwzall@gmail.com?subject=Estate%20Workbook%20Beta%20Feedback&body=Things%20that%20worked%3A%0A%0A%0A%0AThings%20that%20did%20NOT%20work%2Fconfused%20me%3A%0A%0A%0A%0AWould%20you%20pay%20for%20this%20polished%3F%20At%20what%20price%3F%0A%0A%0A%0AAnything%20else%3A%0A%0A" style="font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent);text-decoration:none;padding:6px 10px;border:1px solid var(--rule);border-radius:4px;margin-right:12px;">Beta Feedback â†’</a><span class="save-indicator" id="saveIndicator">Saved</span>
+    </div>
+  </div>
+</nav>
+<div class="required-panel" id="requiredPanel"></div>
+<div class="status-panel" id="statusPanel"></div>
+
+<!-- Mode Tabs -->
+<div class="modetabs">
+  <div class="modetabs-inner">
+    <button class="modetab active" data-mode="facts">Facts</button>
+    <button class="modetab" data-mode="decisions">Decisions</button>
+    <button class="modetab" data-mode="notes">Notes &amp; Letter of Intent</button>
+    <button class="modetab" data-mode="print">Print &amp; Export</button>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <!-- Populated dynamically based on mode -->
+  </aside>
+
+  <!-- Content -->
+  <main class="content" id="content">
+    <div style="background:#FFF6E0;border:1px solid #E5DFD3;border-radius:6px;padding:18px 24px;margin:24px 0;max-width:880px;margin-left:auto;margin-right:auto;font-family:var(--sans);font-size:14px;line-height:1.5;">
+      <strong style="font-family:var(--serif);font-size:15px;">Beta version.</strong> Working draft of a tool for organizing complicated estates before T&amp;E attorney meetings. All data you enter stays in your browser (localStorage) and is not transmitted anywhere. Use placeholder data (e.g. "XXX-XX-1234" for SSN) while testing â€” this beta is to test the tool, not to rely on for an actual attorney meeting. Use the Export JSON button to save a backup. Feedback link in the top right.
+    </div>
+
+
+    <!-- ============ FACTS MODE ============ -->
+
+    <!-- Family Information -->
+    <section class="section active" data-section="family" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 1 of 7</div>
+      <h2 class="section-title">Family Information</h2>
+      <p class="section-description">The basic family record. Full legal names, dates of birth, and identifying information for everyone in your immediate family. The attorney needs all of this to draft documents.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Primary Person</h3>
+        <p class="subsection-note">You â€” the primary person preparing this workbook.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Full Legal Name</label>
+            <input type="text" data-key="facts.family.greg.legalName" placeholder="Your Full Legal Name">
+          </div>
+          <div class="field">
+            <label>Preferred Name</label>
+            <input type="text" data-key="facts.family.greg.preferredName">
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="date" data-key="facts.family.greg.dob">
+          </div>
+          <div class="field">
+            <label>SSN</label>
+            <input type="text" data-key="facts.family.greg.ssn" placeholder="XXX-XX-XXXX">
+          </div>
+          <div class="field">
+            <label>Citizenship</label>
+            <input type="text" data-key="facts.family.greg.citizenship">
+          </div>
+        </div>
+        <div class="field">
+          <label>Home Address</label>
+          <input type="text" data-key="facts.family.greg.address">
+          </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Mobile Phone</label>
+            <input type="tel" data-key="facts.family.greg.phone" placeholder="(XXX) XXX-XXXX">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" data-key="facts.family.greg.email">
+          </div>
+        </div>
+        <div class="field">
+          <label>Occupation / Title</label>
+          <input type="text" data-key="facts.family.greg.occupation">
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spouse / Partner</h3>
+        <p class="subsection-note">Your spouse or registered domestic partner, if applicable.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Full Legal Name</label>
+            <input type="text" data-key="facts.family.laura.legalName" placeholder="Spouse Full Legal Name">
+          </div>
+          <div class="field">
+            <label>Maiden Name (if applicable)</label>
+            <input type="text" data-key="facts.family.laura.maidenName">
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="date" data-key="facts.family.laura.dob">
+          </div>
+          <div class="field">
+            <label>SSN</label>
+            <input type="text" data-key="facts.family.laura.ssn" placeholder="XXX-XX-XXXX">
+          </div>
+          <div class="field">
+            <label>Citizenship</label>
+            <input type="text" data-key="facts.family.laura.citizenship">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Mobile Phone</label>
+            <input type="tel" data-key="facts.family.laura.phone">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" data-key="facts.family.laura.email">
+          </div>
+        </div>
+        <div class="field">
+          <label>Occupation</label>
+          <input type="text" data-key="facts.family.laura.occupation">
+        </div>
+        <div class="field">
+          <label>Date of Marriage</label>
+          <input type="date" data-key="facts.family.marriageDate">
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Children</h3>
+        <p class="subsection-note">Add each child below. Click "Add child" to include additional children.</p>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Child 1</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Full Legal Name</label>
+              <input type="text" data-key="facts.family.children.0.legalName" placeholder="Full Legal Name">
+            </div>
+            <div class="field">
+              <label>Preferred Name</label>
+              <input type="text" data-key="facts.family.children.0.preferredName">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Date of Birth</label>
+              <input type="date" data-key="facts.family.children.0.dob">
+              </div>
+            <div class="field">
+              <label>SSN</label>
+              <input type="text" data-key="facts.family.children.0.ssn" placeholder="XXX-XX-XXXX">
+            </div>
+            <div class="field">
+              <label>School</label>
+              <input type="text" data-key="facts.family.children.0.school">
+            </div>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Child 2</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Full Legal Name</label>
+              <input type="text" data-key="facts.family.children.1.legalName" placeholder="Full Legal Name">
+            </div>
+            <div class="field">
+              <label>Preferred Name</label>
+              <input type="text" data-key="facts.family.children.1.preferredName">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Date of Birth</label>
+              <input type="date" data-key="facts.family.children.1.dob">
+              </div>
+            <div class="field">
+              <label>SSN</label>
+              <input type="text" data-key="facts.family.children.1.ssn" placeholder="XXX-XX-XXXX">
+            </div>
+            <div class="field">
+              <label>School</label>
+              <input type="text" data-key="facts.family.children.1.school">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Greg's Parents</h3>
+        <p class="subsection-note">Living parents are relevant for inheritance structure and for guardianship discussions.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Father's Full Name</label>
+            <input type="text" data-key="facts.family.gregParents.father.name">
+            <div class="field-help">If applicable</div>
+          </div>
+          <div class="field">
+            <label>Mother's Full Name</label>
+            <input type="text" data-key="facts.family.gregParents.mother.name">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Father's Address</label>
+            <input type="text" data-key="facts.family.gregParents.father.address">
+          </div>
+          <div class="field">
+            <label>Mother's Address</label>
+            <input type="text" data-key="facts.family.gregParents.mother.address">
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Greg's Siblings</h3>
+        <p class="subsection-note">Relevant for inheritance equalization and as potential guardians/trustees.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Sister</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" data-key="facts.family.gregSiblings.0.name">
+            </div>
+            <div class="field">
+              <label>Relationship</label>
+              <input type="text" data-key="facts.family.gregSiblings.0.relationship">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Address</label>
+              <input type="text" data-key="facts.family.gregSiblings.0.address">
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" data-key="facts.family.gregSiblings.0.phone">
+            </div>
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-sibling="facts.family.gregSiblings" onclick="addSibling('facts.family.gregSiblings', this)">+ Add another sibling</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spouse's Parents</h3>
+        <p class="subsection-note">Living parents are relevant for guardianship discussions and family context.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Father's Full Name</label>
+            <input type="text" data-key="facts.family.lauraParents.father.name">
+          </div>
+          <div class="field">
+            <label>Mother's Full Name</label>
+            <input type="text" data-key="facts.family.lauraParents.mother.name">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Father's Address</label>
+            <input type="text" data-key="facts.family.lauraParents.father.address">
+          </div>
+          <div class="field">
+            <label>Mother's Address</label>
+            <input type="text" data-key="facts.family.lauraParents.mother.address">
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spouse's Siblings</h3>
+        <p class="subsection-note">Relevant for guardianship discussions and as potential guardians/trustees.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Sibling</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" data-key="facts.family.lauraSiblings.0.name">
+            </div>
+            <div class="field">
+              <label>Relationship</label>
+              <input type="text" data-key="facts.family.lauraSiblings.0.relationship">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Address</label>
+              <input type="text" data-key="facts.family.lauraSiblings.0.address">
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input type="tel" data-key="facts.family.lauraSiblings.0.phone">
+            </div>
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-sibling="facts.family.lauraSiblings" onclick="addSibling('facts.family.lauraSiblings', this)">+ Add another sibling</button>
+      </div>
+    </section>
+
+    <!-- Assets & Accounts -->
+    <section class="section" data-section="assets" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 2 of 7</div>
+      <h2 class="section-title">Assets &amp; Accounts</h2>
+      <p class="section-description">Complete inventory of accounts, holdings, and ownership. Inventory all accounts, holdings, and ownership.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Cash &amp; Cash Equivalents</h3>
+        <p class="subsection-note">Banking, savings, money market.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">High-Yield Savings</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Institution</label>
+              <input type="text" data-key="facts.assets.cash.0.institution">
+            </div>
+            <div class="field">
+              <label>Account Number / Last 4</label>
+              <input type="text" data-key="facts.assets.cash.0.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Balance</label>
+              <input type="text" data-key="facts.assets.cash.0.balance">
+            </div>
+            <div class="field">
+              <label>Ownership</label>
+              <select data-key="facts.assets.cash.0.ownership">
+                <option>Joint</option>
+                <option>Primary only</option>
+                <option>Spouse only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Beneficiary</label>
+              <input type="text" data-key="facts.assets.cash.0.beneficiary">
+            </div>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Checking Account</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Institution</label>
+              <input type="text" data-key="facts.assets.cash.1.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.cash.1.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Balance</label>
+              <input type="text" data-key="facts.assets.cash.1.balance">
+            </div>
+            <div class="field">
+              <label>Ownership</label>
+              <select data-key="facts.assets.cash.1.ownership">
+                <option>Joint</option>
+                <option>Primary only</option>
+                <option>Spouse only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Beneficiary</label>
+              <input type="text" data-key="facts.assets.cash.1.beneficiary">
+            </div>
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="cash" onclick="addRepeaterItem('cash')">+ Add another cash account</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Taxable Investment Accounts</h3>
+        <p class="subsection-note">Brokerage accounts holding stocks, ETFs, mutual funds.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Joint WROS Taxable Brokerage</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Institution</label>
+              <input type="text" data-key="facts.assets.taxable.0.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.taxable.0.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Value</label>
+              <input type="text" data-key="facts.assets.taxable.0.balance">
+            </div>
+            <div class="field">
+              <label>Ownership</label>
+              <select data-key="facts.assets.taxable.0.ownership">
+                <option>Joint WROS</option>
+                <option>Primary only</option>
+                <option>Spouse only</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Beneficiary (TOD)</label>
+              <input type="text" data-key="facts.assets.taxable.0.beneficiary">
+            </div>
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <input type="text" data-key="facts.assets.taxable.0.notes">
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="taxable" onclick="addRepeaterItem('taxable')">+ Add another taxable account</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Retirement Accounts</h3>
+        <p class="subsection-note">SIMPLE IRA, Traditional IRA, Roth IRA. Beneficiary designations on these are critical.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">SIMPLE IRA</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Institution</label>
+              <input type="text" data-key="facts.assets.retirement.0.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.retirement.0.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Value</label>
+              <input type="text" data-key="facts.assets.retirement.0.balance">
+            </div>
+            <div class="field">
+              <label>Owner</label>
+              <input type="text" data-key="facts.assets.retirement.0.owner">
+            </div>
+            <div class="field">
+              <label>Plan Sponsor</label>
+              <input type="text" data-key="facts.assets.retirement.0.sponsor">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Primary Beneficiary</label>
+              <input type="text" data-key="facts.assets.retirement.0.primaryBeneficiary">
+              <div class="field-help">Spouse must be primary or sign waiver</div>
+            </div>
+            <div class="field">
+              <label>Contingent Beneficiary</label>
+              <input type="text" data-key="facts.assets.retirement.0.contingentBeneficiary">
+            </div>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Traditional IRA</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Institution</label>
+              <input type="text" data-key="facts.assets.retirement.1.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.retirement.1.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Value</label>
+              <input type="text" data-key="facts.assets.retirement.1.balance">
+            </div>
+            <div class="field">
+              <label>Owner</label>
+              <input type="text" data-key="facts.assets.retirement.1.owner">
+            </div>
+            <div class="field">
+              <label></label>
+              <input type="text" data-key="facts.assets.retirement.1.spacer" disabled style="visibility:hidden">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Primary Beneficiary</label>
+              <input type="text" data-key="facts.assets.retirement.1.primaryBeneficiary">
+            </div>
+            <div class="field">
+              <label>Contingent Beneficiary</label>
+              <input type="text" data-key="facts.assets.retirement.1.contingentBeneficiary">
+            </div>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Roth IRA</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Institution</label>
+              <input type="text" data-key="facts.assets.retirement.2.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.retirement.2.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Value</label>
+              <input type="text" data-key="facts.assets.retirement.2.balance">
+            </div>
+            <div class="field">
+              <label>Owner</label>
+              <input type="text" data-key="facts.assets.retirement.2.owner">
+            </div>
+            <div class="field">
+              <label></label>
+              <input type="text" data-key="facts.assets.retirement.2.spacer" disabled style="visibility:hidden">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Primary Beneficiary</label>
+              <input type="text" data-key="facts.assets.retirement.2.primaryBeneficiary">
+            </div>
+            <div class="field">
+              <label>Contingent Beneficiary</label>
+              <input type="text" data-key="facts.assets.retirement.2.contingentBeneficiary">
+            </div>
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="retirement" onclick="addRepeaterItem('retirement')">+ Add another retirement account</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Real Estate</h3>
+        <p class="subsection-note">Properties owned, mortgages, ownership structure.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Primary Residence</span>
+          </div>
+          <div class="field">
+            <label>Property Address</label>
+            <input type="text" data-key="facts.assets.realEstate.0.address">
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Estimated Value</label>
+              <input type="text" data-key="facts.assets.realEstate.0.value">
+            </div>
+            <div class="field">
+              <label>Mortgage Balance</label>
+              <input type="text" data-key="facts.assets.realEstate.0.mortgageBalance">
+            </div>
+            <div class="field">
+              <label>Equity</label>
+              <input type="text" data-key="facts.assets.realEstate.0.equity">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Mortgage Rate</label>
+              <input type="text" data-key="facts.assets.realEstate.0.mortgageRate">
+            </div>
+            <div class="field">
+              <label>Mortgage Lender</label>
+              <input type="text" data-key="facts.assets.realEstate.0.mortgageLender">
+            </div>
+            <div class="field">
+              <label>Mortgage Loan #</label>
+              <input type="text" data-key="facts.assets.realEstate.0.mortgageLoanNumber">
+            </div>
+          </div>
+          <div class="field">
+            <label>Title / Ownership</label>
+            <input type="text" data-key="facts.assets.realEstate.0.titleType" placeholder="e.g., Tenants by the Entirety">
+            <div class="field-help">MA married couples typically hold as Tenants by the Entirety. Verify on deed.</div>
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="realEstate" onclick="addRepeaterItem('realEstate')">+ Add another property</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Alternative Investments</h3>
+        <p class="subsection-note">DST interests, crypto, private investments.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">BR Flats 170, DST</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Sponsor</label>
+              <input type="text" data-key="facts.assets.alternatives.0.sponsor">
+            </div>
+            <div class="field">
+              <label>BR ID</label>
+              <input type="text" data-key="facts.assets.alternatives.0.brId">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Original Investment</label>
+              <input type="text" data-key="facts.assets.alternatives.0.invested">
+            </div>
+            <div class="field">
+              <label>Current Estimated Value</label>
+              <input type="text" data-key="facts.assets.alternatives.0.currentValue">
+            </div>
+            <div class="field">
+              <label>Ownership %</label>
+              <input type="text" data-key="facts.assets.alternatives.0.ownership">
+            </div>
+          </div>
+          <div class="field">
+            <label>Title / Ownership Form</label>
+            <input type="text" data-key="facts.assets.alternatives.0.titleType">
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <textarea data-key="facts.assets.alternatives.0.notes" rows="2">2021 1031 exchange, Class A garden multifamily in Odenton MD. Liquidation expected 2027-2028.</textarea>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Cryptocurrency Holdings</span>
+          </div>
+          <div class="field">
+            <label>Platform / Exchange / Wallet</label>
+            <input type="text" data-key="facts.assets.alternatives.1.platform">
+            <div class="field-help">List platforms (Coinbase, Kraken, hardware wallet, etc.)</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Approximate Value</label>
+              <input type="text" data-key="facts.assets.alternatives.1.balance">
+            </div>
+            <div class="field">
+              <label>Owner</label>
+              <input type="text" data-key="facts.assets.alternatives.1.owner">
+            </div>
+          </div>
+          <div class="field">
+            <label>Access / Recovery Information</label>
+            <textarea data-key="facts.assets.alternatives.1.access" placeholder="Critical: where are private keys/seed phrases stored? How would your spouse access if you couldn't?" rows="3"></textarea>
+            <div class="field-help">Crypto without access information is lost forever. The attorney needs to know there's a recovery plan, even if details stay private.</div>
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="alternatives" onclick="addRepeaterItem('alternatives')">+ Add another alternative investment</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">529 College Savings Plans</h3>
+        <p class="subsection-note">Owned by Greg, beneficiary is each child. Account owner controls, not beneficiary.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">First Child's 529</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Plan / Institution</label>
+              <input type="text" data-key="facts.assets.collegeSavings.0.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.collegeSavings.0.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Balance</label>
+              <input type="text" data-key="facts.assets.collegeSavings.0.balance">
+            </div>
+            <div class="field">
+              <label>Account Owner</label>
+              <input type="text" data-key="facts.assets.collegeSavings.0.owner">
+            </div>
+            <div class="field">
+              <label>Beneficiary</label>
+              <input type="text" data-key="facts.assets.collegeSavings.0.beneficiary">
+            </div>
+          </div>
+          <div class="field">
+            <label>Successor Owner</label>
+            <input type="text" data-key="facts.assets.collegeSavings.0.successorOwner">
+            <div class="field-help">Who controls the account if you can't? Often your spouse.</div>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Second Child's 529</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Plan / Institution</label>
+              <input type="text" data-key="facts.assets.collegeSavings.1.institution">
+            </div>
+            <div class="field">
+              <label>Account Number</label>
+              <input type="text" data-key="facts.assets.collegeSavings.1.accountNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Balance</label>
+              <input type="text" data-key="facts.assets.collegeSavings.1.balance">
+            </div>
+            <div class="field">
+              <label>Account Owner</label>
+              <input type="text" data-key="facts.assets.collegeSavings.1.owner">
+            </div>
+            <div class="field">
+              <label>Beneficiary</label>
+              <input type="text" data-key="facts.assets.collegeSavings.1.beneficiary">
+            </div>
+          </div>
+          <div class="field">
+            <label>Successor Owner</label>
+            <input type="text" data-key="facts.assets.collegeSavings.1.successorOwner">
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Other Assets</h3>
+        <p class="subsection-note">Vehicles, valuables, collectibles, watercraft, anything else of meaningful value.</p>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">16-foot Bass Tracker</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Description</label>
+              <input type="text" data-key="facts.assets.otherAssets.0.description">
+            </div>
+            <div class="field">
+              <label>Estimated Value</label>
+              <input type="text" data-key="facts.assets.otherAssets.0.value">
+            </div>
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <input type="text" data-key="facts.assets.otherAssets.0.notes">
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="otherAssets" onclick="addRepeaterItem('otherAssets')">+ Add another asset</button>
+      </div>
+    </section>
+
+    <!-- Liabilities -->
+    <section class="section" data-section="liabilities" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 3 of 7</div>
+      <h2 class="section-title">Liabilities</h2>
+      <p class="section-description">Debts, mortgages, lines of credit. Important context for the attorney to understand the full balance sheet.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Mortgages</h3>
+        <div class="item-card">
+          <div class="item-card-header">
+            <span class="item-card-title">Primary Residence Mortgage</span>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Lender</label>
+              <input type="text" data-key="facts.liabilities.mortgages.0.lender">
+            </div>
+            <div class="field">
+              <label>Loan Number</label>
+              <input type="text" data-key="facts.liabilities.mortgages.0.loanNumber">
+            </div>
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label>Current Balance</label>
+              <input type="text" data-key="facts.liabilities.mortgages.0.balance">
+            </div>
+            <div class="field">
+              <label>Rate</label>
+              <input type="text" data-key="facts.liabilities.mortgages.0.rate">
+            </div>
+            <div class="field">
+              <label>Term</label>
+              <input type="text" data-key="facts.liabilities.mortgages.0.term">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Origination Date</label>
+              <input type="date" data-key="facts.liabilities.mortgages.0.originationDate">
+            </div>
+            <div class="field">
+              <label>Maturity Date</label>
+              <input type="date" data-key="facts.liabilities.mortgages.0.maturityDate">
+            </div>
+          </div>
+          <div class="field">
+            <label>Monthly Payment (P&I)</label>
+            <input type="text" data-key="facts.liabilities.mortgages.0.payment">
+          </div>
+        </div>
+        <button class="add-item-btn" data-add-repeater="mortgages" onclick="addRepeaterItem('mortgages')">+ Add another mortgage</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Credit Cards</h3>
+        <p class="subsection-note">Even cards paid in full each month carry a current-month float that's a liability at estate-time. The attorney also needs the rails: which cards, who's authorized, autopay structure.</p>
+        <button class="add-item-btn" data-add-repeater="creditCards" onclick="addRepeaterItem('creditCards')">+ Add a credit card</button>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Other Debts</h3>
+        <p class="subsection-note">Auto loans, lines of credit, personal loans, business debt.</p>
+        <div class="field">
+          <label>List any other debts</label>
+          <textarea data-key="facts.liabilities.other" placeholder="If none, leave blank. Otherwise list each: type, lender, balance, rate, monthly payment." rows="4"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Insurance -->
+    <section class="section" data-section="insurance" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 4 of 7</div>
+      <h2 class="section-title">Insurance</h2>
+      <p class="section-description">All current and pending policies. Term life is critical for ILIT planning. Other policies provide context.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Term Life Insurance (Greg)</h3>
+        <p class="subsection-note">$1.5M, 30-year term, 10 years in. This is what goes into the ILIT.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Carrier</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.carrier">
+          </div>
+          <div class="field">
+            <label>Policy Number</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.policyNumber">
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field">
+            <label>Death Benefit</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.deathBenefit">
+          </div>
+          <div class="field">
+            <label>Term Length</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.termLength">
+          </div>
+          <div class="field">
+            <label>Years Remaining</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.yearsRemaining">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Annual Premium</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.premium">
+          </div>
+          <div class="field">
+            <label>Current Beneficiary</label>
+            <input type="text" data-key="facts.insurance.termLifeGreg.beneficiary">
+            <div class="field-help">Will change to ILIT after trust is established</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Term Life Insurance (Spouse)</h3>
+        <p class="subsection-note">If your spouse has term life coverage, document here. If not, note that.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Carrier</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.carrier">
+          </div>
+          <div class="field">
+            <label>Policy Number</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.policyNumber">
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field">
+            <label>Death Benefit</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.deathBenefit">
+          </div>
+          <div class="field">
+            <label>Term Length</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.termLength">
+          </div>
+          <div class="field">
+            <label>Years Remaining</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.yearsRemaining">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Annual Premium</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.premium">
+          </div>
+          <div class="field">
+            <label>Current Beneficiary</label>
+            <input type="text" data-key="facts.insurance.termLifeLaura.beneficiary">
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Homeowner's, Auto, Umbrella</h3>
+        <p class="subsection-note">Through your insurance broker.</p>
+        <div class="field">
+          <label>Insurance Broker / Agency</label>
+          <input type="text" data-key="facts.insurance.broker.name">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Broker Email</label>
+            <input type="email" data-key="facts.insurance.broker.email">
+          </div>
+          <div class="field">
+            <label>Broker Phone</label>
+            <input type="tel" data-key="facts.insurance.broker.phone">
+          </div>
+        </div>
+        <div class="field">
+          <label>Homeowner's Policy (Carrier, Policy #, Limits)</label>
+          <input type="text" data-key="facts.insurance.home.summary">
+        </div>
+        <div class="field">
+          <label>Auto Policy (Carrier, Policy #, Vehicles covered)</label>
+          <input type="text" data-key="facts.insurance.auto.summary">
+        </div>
+        <div class="field">
+          <label>Personal Umbrella (Carrier, Policy #, Limit)</label>
+          <input type="text" data-key="facts.insurance.umbrella.summary">
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Health Insurance</h3>
+        <div class="field">
+          <label>Plan Type and Carrier</label>
+          <input type="text" data-key="facts.insurance.health.summary">
+          <div class="field-help">e.g., PPO through employer-sponsored plan</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Disability Insurance</h3>
+        <p class="subsection-note">Group LTD through employer (if any) plus any individual policy.</p>
+        <div class="field">
+          <label>Group LTD through Employer</label>
+          <input type="text" data-key="facts.insurance.disability.group">
+          <div class="field-help">Confirm whether your employer offers group LTD</div>
+        </div>
+        <div class="field">
+          <label>Individual Disability Policy</label>
+          <input type="text" data-key="facts.insurance.disability.individual">
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Interests -->
+    <section class="section" data-section="business" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 5 of 7</div>
+      <h2 class="section-title">Business Interests</h2>
+      <p class="section-description">Ownership stakes, employer relationships, side ventures. Important for inheritance planning and conflict-of-interest considerations.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Primary Business / Employment</h3>
+        <p class="subsection-note">Your primary business or employer.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Role</label>
+            <input type="text" data-key="facts.business.zallSons.role">
+          </div>
+          <div class="field">
+            <label>Ownership Stake</label>
+            <input type="text" data-key="facts.business.zallSons.ownership">
+            <div class="field-help">Inheritance path: Father â†’ Mother â†’ Greg/Sister</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Address</label>
+          <input type="text" data-key="facts.business.zallSons.address">
+        </div>
+        <div class="field">
+          <label>Notes for Estate Planning</label>
+          <textarea data-key="facts.business.zallSons.notes" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Side Business or LLC</h3>
+        <p class="subsection-note">Side business, LLC, or other venture.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Entity Name</label>
+            <input type="text" data-key="facts.business.rallyup.name">
+          </div>
+          <div class="field">
+            <label>State / File Number</label>
+            <input type="text" data-key="facts.business.rallyup.fileNumber">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Ownership Type</label>
+            <input type="text" data-key="facts.business.rallyup.ownership">
+          </div>
+          <div class="field">
+            <label>Formation Date</label>
+            <input type="date" data-key="facts.business.rallyup.formationDate">
+          </div>
+        </div>
+        <div class="field">
+          <label>Operating Status</label>
+          <textarea data-key="facts.business.rallyup.status" rows="2" placeholder="Pre-revenue, developing product, etc."></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Consulting Engagement</h3>
+        <p class="subsection-note">External consulting or advisory engagement.</p>
+        <div class="field">
+          <label>Status</label>
+          <textarea data-key="facts.business.brennans.status" rows="2" placeholder="Engagement details, current formalization status"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Other Business Interests</h3>
+        <div class="field">
+          <label>Any other ownership, partnership, or side ventures</label>
+          <textarea data-key="facts.business.other" rows="3" placeholder="If none, leave blank"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Existing Documents -->
+    <section class="section" data-section="documents" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 6 of 7</div>
+      <h2 class="section-title">Existing Estate Documents</h2>
+      <p class="section-description">Any estate planning documents currently in place. Likely none, but verify carefully â€” sometimes old documents from prior engagements still exist and may need to be revoked.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Existing Documents</h3>
+        <div class="field">
+          <label>Wills</label>
+          <select data-key="facts.documents.willStatus">
+            <option>None â€” never executed</option>
+            <option>Yes â€” old, need to be reviewed</option>
+            <option>Yes â€” current</option>
+            <option>Unsure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Trusts</label>
+          <select data-key="facts.documents.trustStatus">
+            <option>None</option>
+            <option>Yes â€” describe in notes</option>
+            <option>Unsure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Healthcare Proxies / Living Wills</label>
+          <select data-key="facts.documents.healthcareProxyStatus">
+            <option>None</option>
+            <option>Yes â€” old, need review</option>
+            <option>Yes â€” current</option>
+            <option>Unsure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Powers of Attorney</label>
+          <select data-key="facts.documents.poaStatus">
+            <option>None</option>
+            <option>Yes â€” old, need review</option>
+            <option>Yes â€” current</option>
+            <option>Unsure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes / Description</label>
+          <textarea data-key="facts.documents.notes" rows="4" placeholder="If any documents exist, describe: who drafted them, approximately when, where they're stored, and any known issues."></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Prior Attorney Relationships</h3>
+        <div class="field">
+          <label>Prior estate or general counsel attorneys</label>
+          <textarea data-key="facts.documents.priorAttorneys" rows="3" placeholder="If any, list firm name and contact info"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beneficiary Audit -->
+    <section class="section" data-section="beneficiaries" data-mode="facts">
+      <div class="section-eyebrow">Facts Â· Section 7 of 7</div>
+      <h2 class="section-title">Beneficiary Designation Audit</h2>
+      <p class="section-description">Current state of beneficiary designations across every account. Beneficiary designations override wills, so getting these right is critical. The attorney will use this to identify what needs updating after trusts are created.</p>
+
+      <div class="framework">
+        <div class="framework-title">Why this matters</div>
+        <div class="framework-body">
+          <p>Beneficiary designations on retirement accounts, life insurance, and TOD/POD accounts pass the asset directly to the named beneficiary at death. They bypass the will entirely. After your trusts are established, most of these will need updating to either name the trust as beneficiary or list specific individuals coordinated with the trust structure.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Audit Checklist</h3>
+        <p class="subsection-note">Walk each account and confirm the current primary and contingent beneficiary. Note discrepancies for the attorney.</p>
+        <div class="field">
+          <label>SIMPLE IRA (Greg) â€” Current beneficiaries</label>
+          <input type="text" data-key="facts.beneficiaryAudit.simpleIRA">
+        </div>
+        <div class="field">
+          <label>Traditional IRA (Greg) â€” Current beneficiaries</label>
+          <input type="text" data-key="facts.beneficiaryAudit.tradIRA">
+        </div>
+        <div class="field">
+          <label>Roth IRA (Greg) â€” Current beneficiaries</label>
+          <input type="text" data-key="facts.beneficiaryAudit.rothIRA">
+        </div>
+        <div class="field">
+          <label>Term Life Insurance (Greg) â€” Current beneficiaries</label>
+          <input type="text" data-key="facts.beneficiaryAudit.termLifeGreg">
+        </div>
+        <div class="field">
+          <label>Term Life Insurance (Spouse) â€” Current beneficiaries</label>
+          <input type="text" data-key="facts.beneficiaryAudit.termLifeLaura">
+        </div>
+        <div class="field">
+          <label>Joint Brokerage TOD designation</label>
+          <input type="text" data-key="facts.beneficiaryAudit.jointBrokerageTOD">
+        </div>
+        <div class="field">
+          <label>HYSA / Checking POD designations</label>
+          <input type="text" data-key="facts.beneficiaryAudit.cashPOD">
+        </div>
+        <div class="field">
+          <label>529 Plan Successor Owners (First Child)</label>
+          <input type="text" data-key="facts.beneficiaryAudit.bridget529Successor">
+        </div>
+        <div class="field">
+          <label>529 Plan Successor Owners (Second Child)</label>
+          <input type="text" data-key="facts.beneficiaryAudit.liz529Successor">
+        </div>
+        <div class="field">
+          <label>DST (BR Flats 170) â€” Beneficiary designation</label>
+          <input type="text" data-key="facts.beneficiaryAudit.dst">
+        </div>
+        <div class="field">
+          <label>Issues / Inconsistencies Found</label>
+          <textarea data-key="facts.beneficiaryAudit.issues" rows="3" placeholder="Anything that surprises you, anything missing, anything that needs immediate attention"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DECISIONS MODE ============ -->
+
+    <!-- Guardianship -->
+    <section class="section" data-section="guardianship" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 1 of 7</div>
+      <h2 class="section-title">Guardianship</h2>
+      <p class="section-description">Who would raise your minor children if both you and your spouse died before they reached adulthood. The single hardest decision in this entire process. Take your time. Talk to your spouse.</p>
+
+      <div class="framework">
+        <div class="framework-title">Decision framework</div>
+        <div class="framework-body">
+          <p>The right guardian depends on alignment across multiple dimensions:</p>
+          <ul>
+            <li><strong>Values alignment.</strong> Will they raise the children in a way consistent with how you and your spouse would want them raised?</li>
+            <li><strong>Existing relationships.</strong> Do the girls already have warmth and trust with this person/family?</li>
+            <li><strong>Stability.</strong> Financial stability, marital stability, geographic stability.</li>
+            <li><strong>Age and health.</strong> Will they realistically be able to parent through high school and into early adulthood?</li>
+            <li><strong>Willingness.</strong> Will they say yes if asked? Have you asked?</li>
+            <li><strong>Capacity.</strong> Do they have the bandwidth, given their own life situation?</li>
+          </ul>
+          <p>Common candidates: your sibling, your spouse's sibling, your spouse's parents (if young enough), close friends. Less common but valid: a trusted older friend or family unit.</p>
+          <p>It is acceptable â€” and common â€” to designate different people as Guardian (raises the kids) and Conservator (manages the kids' inherited money). Sometimes splitting these roles reduces strain and makes the right guardian say yes who wouldn't otherwise.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Primary Guardian</h3>
+        <div class="field-row">
+          <div class="field">
+            <label>Name</label>
+            <input type="text" data-key="decisions.guardianship.primary.name">
+          </div>
+          <div class="field">
+            <label>Relationship</label>
+            <input type="text" data-key="decisions.guardianship.primary.relationship">
+          </div>
+        </div>
+        <div class="field">
+          <label>Address &amp; Contact</label>
+          <input type="text" data-key="decisions.guardianship.primary.contact">
+        </div>
+        <div class="field">
+          <label>Why this person? (notes for attorney and for letter of intent)</label>
+          <textarea data-key="decisions.guardianship.primary.reasoning" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label>Have you asked them? Status of conversation:</label>
+          <select data-key="decisions.guardianship.primary.askedStatus">
+            <option>Not yet asked</option>
+            <option>Discussed informally, they seem open</option>
+            <option>Asked formally, they've agreed</option>
+            <option>Asked, declined</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Alternate Guardian</h3>
+        <p class="subsection-note">If the primary can't or won't serve when the time comes.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Name</label>
+            <input type="text" data-key="decisions.guardianship.alternate.name">
+          </div>
+          <div class="field">
+            <label>Relationship</label>
+            <input type="text" data-key="decisions.guardianship.alternate.relationship">
+          </div>
+        </div>
+        <div class="field">
+          <label>Address &amp; Contact</label>
+          <input type="text" data-key="decisions.guardianship.alternate.contact">
+        </div>
+        <div class="field">
+          <label>Why this person?</label>
+          <textarea data-key="decisions.guardianship.alternate.reasoning" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Conservator (manages the girls' money)</h3>
+        <p class="subsection-note">Same person as guardian, or different? Splitting roles is acceptable.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Same as Primary Guardian?</label>
+            <select data-key="decisions.guardianship.conservator.sameAsGuardian">
+              <option>Same person</option>
+              <option>Different person</option>
+              <option>Undecided</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>If different, who?</label>
+            <input type="text" data-key="decisions.guardianship.conservator.name">
+          </div>
+        </div>
+        <div class="field">
+          <label>Reasoning</label>
+          <textarea data-key="decisions.guardianship.conservator.reasoning" rows="2"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trustees & Executors -->
+    <section class="section" data-section="trustees" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 2 of 7</div>
+      <h2 class="section-title">Trustees &amp; Executors</h2>
+      <p class="section-description">Who handles the legal and financial machinery of your estate. Different roles for different purposes. The attorney will help you understand the distinctions; this section captures your preferences.</p>
+
+      <div class="framework">
+        <div class="framework-title">Roles explained</div>
+        <div class="framework-body">
+          <ul>
+            <li><strong>Successor Trustee (Revocable Trust)</strong> â€” manages your trust after both you and your spouse die or become incapacitated. Handles distributions to beneficiaries per trust terms.</li>
+            <li><strong>Executor of Will</strong> â€” handles probate of any assets not in trust at death. Less work in trust-centered planning, but still required.</li>
+            <li><strong>ILIT Trustee</strong> â€” manages the irrevocable life insurance trust. Cannot be you or your spouse. Must be someone else (sibling, friend, professional).</li>
+          </ul>
+          <p>For each role, choose someone who is: (a) financially literate, (b) trustworthy with money, (c) not in conflict with beneficiaries, (d) likely to be alive and competent when needed, (e) willing to serve.</p>
+          <p>Doug, your senior manager and college friend, is a candidate worth considering for Executor or Successor Trustee given the long relationship and his familiarity with your business affairs.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Successor Trustee of Revocable Trust</h3>
+        <p class="subsection-note">Default: you and your spouse serve as initial co-trustees. If both incapacitated/deceased:</p>
+        <div class="field-row">
+          <div class="field">
+            <label>First Successor Trustee</label>
+            <input type="text" data-key="decisions.trustees.successor1.name">
+          </div>
+          <div class="field">
+            <label>Relationship</label>
+            <input type="text" data-key="decisions.trustees.successor1.relationship">
+          </div>
+        </div>
+        <div class="field">
+          <label>Second Successor (alternate)</label>
+          <input type="text" data-key="decisions.trustees.successor2.name">
+        </div>
+        <div class="field">
+          <label>Reasoning</label>
+          <textarea data-key="decisions.trustees.successor.reasoning" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Executor of Will</h3>
+        <p class="subsection-note">Default: spouse. Then designate the alternate.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary Executor (typically spouse)</label>
+            <input type="text" data-key="decisions.trustees.executor.primary">
+          </div>
+          <div class="field">
+            <label>Alternate Executor</label>
+            <input type="text" data-key="decisions.trustees.executor.alternate">
+          </div>
+        </div>
+        <div class="field">
+          <label>Reasoning</label>
+          <textarea data-key="decisions.trustees.executor.reasoning" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">ILIT Trustee</h3>
+        <p class="subsection-note">Cannot be you or your spouse. Common choices: sibling, trusted friend, institutional trustee. Holds and manages the life insurance death benefit outside your taxable estate.</p>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary ILIT Trustee</label>
+            <input type="text" data-key="decisions.trustees.ilit.primary">
+          </div>
+          <div class="field">
+            <label>Relationship</label>
+            <input type="text" data-key="decisions.trustees.ilit.primaryRelationship">
+          </div>
+        </div>
+        <div class="field">
+          <label>Alternate ILIT Trustee</label>
+          <input type="text" data-key="decisions.trustees.ilit.alternate">
+        </div>
+        <div class="field">
+          <label>Reasoning</label>
+          <textarea data-key="decisions.trustees.ilit.reasoning" rows="2"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Healthcare Proxies -->
+    <section class="section" data-section="healthcare" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 3 of 7</div>
+      <h2 class="section-title">Healthcare Proxies</h2>
+      <p class="section-description">Who makes medical decisions for you if you can't make them yourself. Separate decision for you and your spouse. Can be the same person as financial POA, but doesn't have to be.</p>
+
+      <div class="framework">
+        <div class="framework-title">What this person does</div>
+        <div class="framework-body">
+          <p>A healthcare proxy makes medical decisions on your behalf when you cannot communicate them yourself. This includes: consenting to or refusing treatment, choosing care facilities, making end-of-life decisions consistent with your wishes.</p>
+          <p>Choose someone who: knows your values around medical care, can stay calm in crisis, can make decisions even when family members disagree, lives close enough to be present if needed.</p>
+          <p>Often the spouse is primary. The alternate is critical because the spouse may be unavailable in scenarios where you both need care simultaneously.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Greg's Healthcare Proxy</h3>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary Proxy</label>
+            <input type="text" data-key="decisions.healthcare.greg.primary">
+          </div>
+          <div class="field">
+            <label>Alternate Proxy</label>
+            <input type="text" data-key="decisions.healthcare.greg.alternate">
+          </div>
+        </div>
+        <div class="field">
+          <label>Specific Wishes / End-of-Life Preferences</label>
+          <textarea data-key="decisions.healthcare.greg.wishes" rows="4" placeholder="Any specific wishes around resuscitation, life support, end-of-life care. The attorney will translate into formal language."></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spouse's Healthcare Proxy</h3>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary Proxy</label>
+            <input type="text" data-key="decisions.healthcare.laura.primary">
+          </div>
+          <div class="field">
+            <label>Alternate Proxy</label>
+            <input type="text" data-key="decisions.healthcare.laura.alternate">
+          </div>
+        </div>
+        <div class="field">
+          <label>Specific Wishes / End-of-Life Preferences</label>
+          <textarea data-key="decisions.healthcare.laura.wishes" rows="4"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- POA -->
+    <section class="section" data-section="poa" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 4 of 7</div>
+      <h2 class="section-title">Powers of Attorney</h2>
+      <p class="section-description">Who handles your finances if you become incapacitated. Different from healthcare proxy. Often the same person, but not required.</p>
+
+      <div class="framework">
+        <div class="framework-title">What this person does</div>
+        <div class="framework-body">
+          <p>A durable power of attorney (POA) lets the named agent handle your financial affairs if you can't. This includes: paying bills, managing investments, signing tax returns, dealing with banks and benefits.</p>
+          <p>"Durable" means it stays in effect even if you become incapacitated. Without it, your family would need to go to court for a conservatorship to handle your finances if you became unable to. That's expensive, slow, and public.</p>
+          <p>Choose someone who is financially literate, organized, and can be reached when needed. Spouse is primary default. The alternate matters more than people realize because the spouse may be unable in dual-incapacity scenarios.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Greg's Power of Attorney Agent</h3>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary Agent</label>
+            <input type="text" data-key="decisions.poa.greg.primary">
+          </div>
+          <div class="field">
+            <label>Alternate Agent</label>
+            <input type="text" data-key="decisions.poa.greg.alternate">
+          </div>
+        </div>
+        <div class="field">
+          <label>When does it activate?</label>
+          <select data-key="decisions.poa.greg.activation">
+            <option>Immediately upon signing (broad powers from day one)</option>
+            <option>Only on incapacity (springing POA)</option>
+            <option>Undecided â€” discuss with attorney</option>
+          </select>
+          <div class="field-help">Immediate is more practical, springing is more cautious. Most attorneys recommend immediate when the agent is the spouse.</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spouse's Power of Attorney Agent</h3>
+        <div class="field-row">
+          <div class="field">
+            <label>Primary Agent</label>
+            <input type="text" data-key="decisions.poa.laura.primary">
+          </div>
+          <div class="field">
+            <label>Alternate Agent</label>
+            <input type="text" data-key="decisions.poa.laura.alternate">
+          </div>
+        </div>
+        <div class="field">
+          <label>When does it activate?</label>
+          <select data-key="decisions.poa.laura.activation">
+            <option>Immediately upon signing</option>
+            <option>Only on incapacity (springing POA)</option>
+            <option>Undecided</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Distribution Structure -->
+    <section class="section" data-section="distribution" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 5 of 7</div>
+      <h2 class="section-title">Distribution Structure for the Girls</h2>
+      <p class="section-description">When and how your children inherit. The most important wealth-shaping decision in the entire estate plan. Affects how they grow into their inheritance.</p>
+
+      <div class="framework">
+        <div class="framework-title">Common distribution structures</div>
+        <div class="framework-body">
+          <p><strong>Outright at age of majority (18 in MA).</strong> Generally not recommended for inheritances over $50K. Most 18-year-olds aren't equipped to manage substantial money.</p>
+          <p><strong>Delayed outright (e.g., outright at 25).</strong> Held in trust until 25, then distributed. Simple, predictable, but binary.</p>
+          <p><strong>Tiered distribution (e.g., 1/3 at 25, 1/3 at 30, 1/3 at 35).</strong> Most common for high-net-worth families. Lets each generation see how the early third is handled before the rest follows. HEMS distributions (health, education, maintenance, support) available before 25 at trustee discretion.</p>
+          <p><strong>Lifetime trust.</strong> Funds stay in trust permanently with discretionary distributions to beneficiaries throughout their lives. Maximum protection from creditors, divorce, and lifestyle erosion. Most flexible. Most complex.</p>
+          <p>For your projected estate ($2-10M+), tiered distribution or lifetime trust are the realistic options. The attorney will help you decide based on your specific values around money and the girls.</p>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Pre-Distribution (Before Age of Majority)</h3>
+        <div class="field">
+          <label>What can the trustee distribute for, before the girls reach the first distribution age?</label>
+          <select data-key="decisions.distribution.preMajority">
+            <option>HEMS standard (health, education, maintenance, support)</option>
+            <option>Education only</option>
+            <option>Trustee's full discretion</option>
+            <option>Other (specify in notes)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Distribution Schedule</h3>
+        <div class="field">
+          <label>Preferred Distribution Approach</label>
+          <select data-key="decisions.distribution.approach">
+            <option>Tiered: 1/3 at 25, 1/3 at 30, 1/3 at 35</option>
+            <option>Tiered: 1/2 at 30, 1/2 at 35</option>
+            <option>Outright at 30 (held in trust until then)</option>
+            <option>Lifetime trust with discretionary distributions</option>
+            <option>Other (describe in notes)</option>
+            <option>Undecided â€” need attorney guidance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Notes / Reasoning</label>
+          <textarea data-key="decisions.distribution.notes" rows="4" placeholder="What's your thinking on this? Want them to have meaningful access early or stay in trust longer for protection?"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spendthrift Provisions</h3>
+        <div class="field">
+          <label>Should the trust include spendthrift protection?</label>
+          <select data-key="decisions.distribution.spendthrift">
+            <option>Yes â€” protects from creditors, divorces, lawsuits</option>
+            <option>No â€” give them full ownership when distributed</option>
+            <option>Undecided</option>
+          </select>
+          <div class="field-help">Spendthrift provisions are standard practice in modern trusts; they protect inherited assets from divorce and creditors without changing how the beneficiary uses the money for normal life.</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Treatment of Predeceased Beneficiary</h3>
+        <div class="field">
+          <label>If one daughter dies before inheriting, where does her share go?</label>
+          <select data-key="decisions.distribution.predeceased">
+            <option>To her descendants (per stirpes)</option>
+            <option>To the surviving daughter</option>
+            <option>Other (describe)</option>
+            <option>Undecided</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specific Bequests -->
+    <section class="section" data-section="bequests" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 6 of 7</div>
+      <h2 class="section-title">Specific Bequests &amp; Charitable Gifts</h2>
+      <p class="section-description">Anything specific you want to direct: heirlooms to particular people, cash gifts to relatives, charitable bequests. Everything else flows to the residual estate per your trust structure.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Specific Personal Items</h3>
+        <p class="subsection-note">Heirlooms, jewelry, artwork, family pieces with sentimental significance. These often go in a separate "tangible personal property memorandum" the attorney will explain.</p>
+        <div class="field">
+          <label>Items and Recipients</label>
+          <textarea data-key="decisions.bequests.specificItems" rows="5" placeholder="Example: Grandmother's wedding ring â†’ eldest. Father's watch â†’ youngest. Specific artwork â†’ name. Or leave blank if no specific bequests."></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Cash Bequests to Individuals</h3>
+        <div class="field">
+          <label>Specific cash gifts at death</label>
+          <textarea data-key="decisions.bequests.cashIndividuals" rows="3" placeholder="Example: $25K to brother-in-law. $10K to longtime friend. Or leave blank."></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Charitable Bequests</h3>
+        <div class="field">
+          <label>Charities and amounts</label>
+          <textarea data-key="decisions.bequests.charities" rows="4" placeholder="Example: 5% of residual estate to [charity name]. Or specific dollar amounts. Or leave blank."></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Pet Care</h3>
+        <div class="field">
+          <label>Provisions for pets, if any</label>
+          <input type="text" data-key="decisions.bequests.pets" placeholder="Who takes them? Funded pet trust? Or leave blank.">
+        </div>
+      </div>
+    </section>
+
+    <!-- Funeral -->
+    <section class="section" data-section="funeral" data-mode="decisions">
+      <div class="section-eyebrow">Decisions Â· Section 7 of 7</div>
+      <h2 class="section-title">Funeral &amp; Burial Preferences</h2>
+      <p class="section-description">These can go in your will or in a separate letter to family. Either way, documenting them removes guesswork from your family at the worst possible moment.</p>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Greg's Preferences</h3>
+        <div class="field">
+          <label>Burial or Cremation</label>
+          <select data-key="decisions.funeral.greg.disposition">
+            <option>Undecided</option>
+            <option>Burial</option>
+            <option>Cremation</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Specific wishes</label>
+          <textarea data-key="decisions.funeral.greg.notes" rows="4" placeholder="Service preferences, cemetery if relevant, music, readings, anything else"></textarea>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Spouse's Preferences</h3>
+        <div class="field">
+          <label>Burial or Cremation</label>
+          <select data-key="decisions.funeral.laura.disposition">
+            <option>Undecided</option>
+            <option>Burial</option>
+            <option>Cremation</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Specific wishes</label>
+          <textarea data-key="decisions.funeral.laura.notes" rows="4"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ NOTES MODE ============ -->
+
+    <section class="section" data-section="notes-general" data-mode="notes">
+      <div class="section-eyebrow">Notes</div>
+      <h2 class="section-title">General Notes</h2>
+      <p class="section-description">Anything else relevant. Questions for the attorney, things you and your spouse disagreed on and need to discuss further, references to documents stored elsewhere.</p>
+      <div class="notes-area">
+        <textarea data-key="notes.general" placeholder="Open notes..." rows="14"></textarea>
+      </div>
+    </section>
+
+    <section class="section" data-section="letter-of-intent" data-mode="notes">
+      <div class="section-eyebrow">Letter of Intent</div>
+      <h2 class="section-title">Letter of Intent</h2>
+      <p class="section-description">A non-legal companion document for the girls and the trustees. Captures values, hopes, family history, and guidance that doesn't belong in legal documents but matters more than the dollar amounts.</p>
+
+      <div class="framework">
+        <div class="framework-title">What to include</div>
+        <div class="framework-body">
+          <p>This is the document the girls will read someday. It's not enforceable, it's wisdom. Common contents:</p>
+          <ul>
+            <li>What you want them to know about your values around money and work</li>
+            <li>Family stories worth preserving (origin stories, what they meant to your family)</li>
+            <li>How you hope they use whatever they inherit (and what would disappoint you)</li>
+            <li>What you want for their education, careers, families</li>
+            <li>Specific advice for life moments (marriage, parenthood, career decisions)</li>
+            <li>Things you want them to know about you and your spouse that they might not otherwise hear</li>
+            <li>Family traditions you hope they continue</li>
+          </ul>
+          <p>Write it as a letter to them, in your voice. Update it every few years. The trustee gets a copy to share with the girls at appropriate moments.</p>
+        </div>
+      </div>
+
+      <div class="notes-area">
+        <textarea data-key="notes.letterOfIntent" placeholder="Dear [child names]..." rows="20"></textarea>
+      </div>
+    </section>
+
+    <section class="section" data-section="institution-directory" data-mode="notes">
+      <div class="section-eyebrow">Reference</div>
+      <h2 class="section-title">Institution Directory</h2>
+      <p class="section-description">Contact information for the institutions referenced in your workbook. Phone numbers and websites here come from public sources at the time this directory was assembled. Verify before relying on any of them and edit anything that's stale.</p>
+      <div id="institutionDirectory"></div>
+    </section>
+
+    <!-- ============ PRINT MODE ============ -->
+
+    <section class="section" data-section="print" data-mode="print">
+      <div class="section-eyebrow">Print &amp; Export</div>
+      <h2 class="section-title">Print &amp; Export</h2>
+      <p class="section-description">Generate a clean printable version of your workbook for the attorney meeting. The print version drops the navigation, frameworks, and help text â€” just your content, organized for review.</p>
+
+      <div class="print-options">
+        <p style="margin-top:0;font-family:var(--sans);font-size:13px;color:var(--ink-soft);">Use your browser's print function (Cmd/Ctrl + P) and choose "Save as PDF" to create a document for the attorney. The print stylesheet is already configured for clean output.</p>
+        <button class="print-button" onclick="window.print()">Print / Save as PDF</button>
+        <button class="print-button secondary" onclick="exportJSON()">Export Data (JSON Backup)</button>
+        <button class="print-button secondary" onclick="document.getElementById('importFile').click()">Import Data (JSON)</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Automatic Backups</h3>
+        <p class="subsection-note">The workbook auto-snapshots to this browser as you work: a rolling backup every five minutes (last six kept) and a daily snapshot (last seven days kept). For off-device protection, use Export Data above.</p>
+        <div class="backup-list" id="backupList"></div>
+      </div>
+
+      <div class="subsection">
+        <h3 class="subsection-title">Suggested Process</h3>
+        <div class="framework">
+          <div class="framework-body">
+            <p><strong>Step 1.</strong> Complete the Facts section over a few sittings. Fill in each field as it applies to your situation.</p>
+            <p><strong>Step 2.</strong> Sit with your spouse for a few evenings to work through the Decisions section together. Especially Guardianship.</p>
+            <p><strong>Step 3.</strong> Add anything relevant to General Notes. Begin a draft of the Letter of Intent.</p>
+            <p><strong>Step 4.</strong> Print to PDF. Take to first attorney consult. The attorney will be working with most of what they need on day one.</p>
+            <p><strong>Step 5.</strong> Export JSON backup periodically. localStorage is private to this browser; the JSON file is your portable copy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ---------- State Management ----------
+  const STORAGE_KEY = 'estate_planning_workbook_beta';
+  let state = {};
+  let saveTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch (e) {
+      console.error('Failed to load state', e);
+      state = {};
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      snapshotBackups();
+      showSaved();
+      refreshRequiredStatus();
+      refreshStatusChip();
+      renderSidebar();
+      renderBackupList();
+      renderInstitutionDirectory();
+    } catch (e) {
+      console.error('Failed to save state', e);
+    }
+  }
+
+  function showSaving() {
+    const indicator = document.getElementById('saveIndicator');
+    indicator.textContent = 'Saving...';
+    indicator.className = 'save-indicator saving';
+  }
+
+  function showSaved() {
+    const indicator = document.getElementById('saveIndicator');
+    indicator.textContent = 'Saved';
+    indicator.className = 'save-indicator saved';
+    setTimeout(() => {
+      indicator.className = 'save-indicator';
+    }, 1500);
+  }
+
+  function setNestedValue(obj, path, value) {
+    const keys = path.split('.');
+    let current = obj;
+    for (let i = 0; i < keys.length - 1; i++) {
+      const key = keys[i];
+      if (!(key in current) || typeof current[key] !== 'object' || current[key] === null) {
+        current[key] = isNaN(parseInt(keys[i + 1])) ? {} : [];
+      }
+      current = current[key];
+    }
+    current[keys[keys.length - 1]] = value;
+  }
+
+  function getNestedValue(obj, path) {
+    const keys = path.split('.');
+    let current = obj;
+    for (const key of keys) {
+      if (current == null) return undefined;
+      current = current[key];
+    }
+    return current;
+  }
+
+  // ---------- Field binding ----------
+  function bindFields() {
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const key = el.dataset.key;
+      const stored = getNestedValue(state, key);
+      if (stored !== undefined) {
+        if (el.tagName === 'SELECT') {
+          el.value = stored;
+        } else {
+          el.value = stored;
+        }
+      } else if (el.value && !el.disabled) {
+        // Field has a default value baked into HTML; persist it on first load
+        setNestedValue(state, key, el.value);
+      }
+
+      el.addEventListener('input', () => {
+        showSaving();
+        setNestedValue(state, el.dataset.key, el.value);
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveState, 400);
+      });
+    });
+  }
+
+  function bindFieldsIn(container) {
+    container.querySelectorAll('[data-key]').forEach(el => {
+      const stored = getNestedValue(state, el.dataset.key);
+      if (stored !== undefined) el.value = stored;
+      el.addEventListener('input', () => {
+        showSaving();
+        setNestedValue(state, el.dataset.key, el.value);
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveState, 400);
+      });
+    });
+  }
+
+  // ---------- Sibling repeater ----------
+  function createSiblingCard(stateKey, idx, removable) {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    const removeBtn = removable
+      ? `<button class="item-remove" onclick="removeSibling('${stateKey}', this)">Remove</button>`
+      : '';
+    card.innerHTML = `
+      <div class="item-card-header">
+        <span class="item-card-title">Sibling</span>
+        ${removeBtn}
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" data-key="${stateKey}.${idx}.name">
+        </div>
+        <div class="field">
+          <label>Relationship</label>
+          <input type="text" data-key="${stateKey}.${idx}.relationship">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Address</label>
+          <input type="text" data-key="${stateKey}.${idx}.address">
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" data-key="${stateKey}.${idx}.phone">
+        </div>
+      </div>
+    `;
+    return card;
+  }
+
+  function addSibling(stateKey, button) {
+    const parent = button.parentElement;
+    const cards = parent.querySelectorAll('.item-card');
+    const idx = cards.length;
+    const card = createSiblingCard(stateKey, idx, true);
+    parent.insertBefore(card, button);
+    bindFieldsIn(card);
+    addNAToggles(card);
+  }
+
+  function removeSibling(stateKey, button) {
+    if (!confirm('Remove this sibling?')) return;
+    const card = button.closest('.item-card');
+    const parent = card.parentElement;
+    card.remove();
+    const cards = parent.querySelectorAll('.item-card');
+    const newArr = [];
+    cards.forEach((c, newIdx) => {
+      const item = {};
+      c.querySelectorAll('[data-key]').forEach(input => {
+        const fieldName = input.dataset.key.split('.').pop();
+        input.dataset.key = `${stateKey}.${newIdx}.${fieldName}`;
+        if (input.value) item[fieldName] = input.value;
+      });
+      newArr.push(item);
+    });
+    setNestedValue(state, stateKey, newArr);
+    saveState();
+  }
+
+  function hydrateSiblings() {
+    document.querySelectorAll('[data-add-sibling]').forEach(button => {
+      const stateKey = button.dataset.addSibling;
+      const arr = getNestedValue(state, stateKey) || [];
+      const staticCount = button.parentElement.querySelectorAll('.item-card').length;
+      for (let i = staticCount; i < arr.length; i++) {
+        if (arr[i]) {
+          const card = createSiblingCard(stateKey, i, true);
+          button.parentElement.insertBefore(card, button);
+        }
+      }
+    });
+  }
+
+  // ---------- Required-field tracking ----------
+  const REQUIRED_PATHS = [
+    'facts.family.greg.legalName',
+    'facts.family.greg.dob',
+    'facts.family.greg.ssn',
+    'facts.family.greg.phone',
+    'facts.family.greg.email',
+    'facts.family.laura.legalName',
+    'facts.family.laura.dob',
+    'facts.family.laura.ssn',
+    'facts.family.laura.phone',
+    'facts.family.laura.email',
+    'facts.family.children.0.legalName',
+    'facts.family.children.0.dob',
+    'facts.family.children.1.legalName',
+    'facts.family.children.1.dob',
+    'facts.family.marriageDate'
+  ];
+
+  function applyRequiredAttrs() {
+    REQUIRED_PATHS.forEach(path => {
+      const el = document.querySelector(`[data-key="${path}"]`);
+      if (el) el.dataset.required = 'true';
+    });
+  }
+
+  function markRequiredAsterisks() {
+    document.querySelectorAll('[data-required="true"]').forEach(el => {
+      const fieldDiv = el.closest('.field');
+      if (!fieldDiv) return;
+      const label = fieldDiv.querySelector('label');
+      if (label && !label.querySelector('.req')) {
+        const star = document.createElement('span');
+        star.className = 'req';
+        star.textContent = '*';
+        label.appendChild(star);
+      }
+    });
+  }
+
+  function getLabelText(fieldDiv) {
+    const label = fieldDiv ? fieldDiv.querySelector('label') : null;
+    if (!label) return '';
+    const node = label.childNodes[0];
+    return node ? node.textContent.trim() : label.textContent.trim();
+  }
+
+  function refreshRequiredStatus() {
+    const missing = [];
+    document.querySelectorAll('[data-required="true"]').forEach(el => {
+      const fieldDiv = el.closest('.field');
+      const isEmpty = !el.value || String(el.value).trim() === '';
+      const naFlag = isNA(el.dataset.key);
+      const showAsMissing = isEmpty && !naFlag;
+      if (fieldDiv) fieldDiv.classList.toggle('missing', showAsMissing);
+      if (showAsMissing) {
+        const section = el.closest('.section');
+        const sectionId = section ? section.dataset.section : '';
+        const sectionTitleEl = section ? section.querySelector('.section-title') : null;
+        const sectionTitle = sectionTitleEl ? sectionTitleEl.textContent : '';
+        missing.push({
+          key: el.dataset.key,
+          label: getLabelText(fieldDiv),
+          sectionId,
+          sectionTitle
+        });
+      }
+    });
+    const chip = document.getElementById('requiredChip');
+    if (chip) {
+      if (missing.length === 0) {
+        chip.textContent = 'All required complete';
+        chip.classList.add('complete');
+      } else {
+        chip.textContent = `${missing.length} required missing`;
+        chip.classList.remove('complete');
+      }
+    }
+    renderRequiredPanel(missing);
+  }
+
+  function renderRequiredPanel(missing) {
+    const panel = document.getElementById('requiredPanel');
+    if (!panel) return;
+    let html = '<div class="required-panel-title">Required fields outstanding</div>';
+    if (missing.length === 0) {
+      html += '<div class="required-panel-empty">All required fields are filled.</div>';
+    } else {
+      const groups = {};
+      const order = [];
+      missing.forEach(m => {
+        if (!groups[m.sectionId]) {
+          groups[m.sectionId] = { title: m.sectionTitle, items: [] };
+          order.push(m.sectionId);
+        }
+        groups[m.sectionId].items.push(m);
+      });
+      order.forEach(sid => {
+        const g = groups[sid];
+        html += `<div class="required-panel-group">`;
+        html += `<div class="required-panel-group-title">${escapeHtml(g.title)}</div>`;
+        g.items.forEach(item => {
+          html += `<button class="required-panel-item" data-jump="${escapeAttr(item.key)}">${escapeHtml(item.label)}</button>`;
+        });
+        html += `</div>`;
+      });
+    }
+    panel.innerHTML = html;
+    panel.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        jumpToField(btn.dataset.jump);
+        panel.classList.remove('open');
+      });
+    });
+  }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+  function escapeAttr(s) { return String(s).replace(/"/g, '&quot;'); }
+
+  function toggleRequiredPanel(e) {
+    if (e) e.stopPropagation();
+    const panel = document.getElementById('requiredPanel');
+    if (panel) panel.classList.toggle('open');
+  }
+
+  function jumpToField(dataKey) {
+    const el = document.querySelector(`[data-key="${dataKey}"]`);
+    if (!el) return;
+    const section = el.closest('.section');
+    if (section) {
+      const sectionMode = section.dataset.mode;
+      if (sectionMode && sectionMode !== currentMode) switchMode(sectionMode);
+      if (section.dataset.section !== currentSection) showSection(section.dataset.section);
+    }
+    setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+    }, 140);
+  }
+
+  document.addEventListener('click', (e) => {
+    const panel = document.getElementById('requiredPanel');
+    const chip = document.getElementById('requiredChip');
+    if (!panel || !panel.classList.contains('open')) return;
+    if (panel.contains(e.target)) return;
+    if (chip && chip.contains(e.target)) return;
+    panel.classList.remove('open');
+  });
+
+  // ---------- Backups ----------
+  const ROLLING_KEY = STORAGE_KEY + '__rolling';
+  const DAILY_KEY = STORAGE_KEY + '__daily';
+  const ROLLING_INTERVAL_MS = 5 * 60 * 1000;
+  const ROLLING_MAX = 6;
+  const DAILY_MAX = 7;
+
+  function snapshotBackups() {
+    const now = Date.now();
+    try {
+      const raw = localStorage.getItem(ROLLING_KEY);
+      let rolling = raw ? JSON.parse(raw) : [];
+      const last = rolling[rolling.length - 1];
+      if (!last || (now - last.timestamp) >= ROLLING_INTERVAL_MS) {
+        rolling.push({ timestamp: now, state: state });
+        while (rolling.length > ROLLING_MAX) rolling.shift();
+        localStorage.setItem(ROLLING_KEY, JSON.stringify(rolling));
+      }
+    } catch (e) { console.error('rolling backup failed', e); }
+    try {
+      const raw = localStorage.getItem(DAILY_KEY);
+      let daily = raw ? JSON.parse(raw) : {};
+      const today = new Date().toISOString().split('T')[0];
+      daily[today] = { timestamp: now, state: state };
+      const dates = Object.keys(daily).sort();
+      while (dates.length > DAILY_MAX) {
+        delete daily[dates.shift()];
+      }
+      localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
+    } catch (e) { console.error('daily backup failed', e); }
+  }
+
+  function getBackups() {
+    const out = [];
+    try {
+      const raw = localStorage.getItem(ROLLING_KEY);
+      const rolling = raw ? JSON.parse(raw) : [];
+      rolling.slice().reverse().forEach(s => out.push({ kind: 'rolling', timestamp: s.timestamp, state: s.state }));
+    } catch (e) {}
+    try {
+      const raw = localStorage.getItem(DAILY_KEY);
+      const daily = raw ? JSON.parse(raw) : {};
+      Object.entries(daily).sort((a, b) => b[0].localeCompare(a[0])).forEach(([date, s]) => {
+        out.push({ kind: 'daily', date, timestamp: s.timestamp, state: s.state });
+      });
+    } catch (e) {}
+    return out;
+  }
+
+  function renderBackupList() {
+    const container = document.getElementById('backupList');
+    if (!container) return;
+    const backups = getBackups();
+    if (backups.length === 0) {
+      container.innerHTML = '<div class="backup-empty">No backups yet. Snapshots are created automatically as you edit.</div>';
+      return;
+    }
+    let html = '';
+    backups.forEach((b, idx) => {
+      const dt = new Date(b.timestamp);
+      const dateStr = dt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      const timeStr = dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      const tag = b.kind === 'daily' ? `Daily Â· ${b.date}` : 'Rolling';
+      html += `
+        <div class="backup-row">
+          <div class="backup-row-meta">
+            <span class="backup-row-tag">${tag}</span>
+            <span>${dateStr} at ${timeStr}</span>
+          </div>
+          <button class="backup-restore-btn" data-backup-idx="${idx}">Restore</button>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+    container.querySelectorAll('.backup-restore-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.backupIdx, 10);
+        const backups = getBackups();
+        if (!backups[idx]) return;
+        if (!confirm('Restore this backup? Current data will be replaced. (A rolling snapshot of the current state is taken first.)')) return;
+        snapshotBackups();
+        state = JSON.parse(JSON.stringify(backups[idx].state || {}));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { console.error('restore save failed', e); }
+        location.reload();
+      });
+    });
+  }
+
+  function applyStateToFields() {
+    document.querySelectorAll('[data-key]').forEach(el => {
+      const stored = getNestedValue(state, el.dataset.key);
+      if (stored !== undefined) {
+        el.value = stored;
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else {
+        el.value = '';
+      }
+    });
+  }
+
+  // ---------- N/A and Reviewed state ----------
+  function isNA(key) { return !!(state.__na && state.__na[key]); }
+  function setNA(key, na) {
+    if (!state.__na) state.__na = {};
+    if (na) state.__na[key] = true;
+    else delete state.__na[key];
+  }
+  function isReviewed(sid) { return !!(state.__reviewed && state.__reviewed[sid]); }
+  function setReviewed(sid, reviewed) {
+    if (!state.__reviewed) state.__reviewed = {};
+    if (reviewed) state.__reviewed[sid] = true;
+    else delete state.__reviewed[sid];
+  }
+
+  function isFieldFilled(el) {
+    const v = el.value;
+    if (!v || v.trim() === '') return false;
+    if (v === 'Undecided' || v === 'None' || v === 'None â€” never executed' || v === 'Not yet asked') return false;
+    return true;
+  }
+
+  function addNAToggles(scope) {
+    const root = scope || document;
+    root.querySelectorAll('.field').forEach(field => {
+      if (field.querySelector('.na-toggle')) return;
+      const input = field.querySelector('[data-key]');
+      if (!input) return;
+      if (input.dataset.key.endsWith('.spacer')) return;
+      if (input.disabled) return;
+      const label = field.querySelector('label');
+      if (!label || !label.textContent.trim()) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'na-toggle';
+      btn.textContent = 'N/A';
+      btn.dataset.naFor = input.dataset.key;
+      btn.addEventListener('click', onNAToggleClick);
+      field.insertBefore(btn, label);
+    });
+    applyNAStateAll(root);
+  }
+
+  function onNAToggleClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    const key = btn.dataset.naFor;
+    const newNA = !isNA(key);
+    setNA(key, newNA);
+    const field = btn.closest('.field');
+    applyNAStateToField(field, newNA);
+    saveState();
+  }
+
+  function applyNAStateToField(field, na) {
+    field.classList.toggle('na', na);
+    const btn = field.querySelector('.na-toggle');
+    if (btn) btn.textContent = na ? 'N/A Ã—' : 'N/A';
+  }
+
+  function applyNAStateAll(scope) {
+    const root = scope || document;
+    root.querySelectorAll('.field').forEach(field => {
+      const input = field.querySelector('[data-key]');
+      if (!input) return;
+      applyNAStateToField(field, isNA(input.dataset.key));
+    });
+  }
+
+  function addReviewStamps() {
+    document.querySelectorAll('.section').forEach(section => {
+      const sid = section.dataset.section;
+      if (!sid || sid === 'print' || sid === 'institution-directory') return;
+      if (section.querySelector('.section-review')) return;
+      const reviewed = isReviewed(sid);
+      const wrap = document.createElement('div');
+      wrap.className = 'section-review' + (reviewed ? ' reviewed' : '');
+      wrap.innerHTML = `
+        <label>
+          <input type="checkbox" data-review-section="${sid}" ${reviewed ? 'checked' : ''}>
+          I have reviewed this section. Mark it complete even if I left fields blank.
+        </label>
+      `;
+      section.appendChild(wrap);
+      const cb = wrap.querySelector('input');
+      cb.addEventListener('change', () => {
+        setReviewed(sid, cb.checked);
+        wrap.classList.toggle('reviewed', cb.checked);
+        saveState();
+      });
+    });
+  }
+
+  // ---------- Section / overall stats ----------
+  function getSectionStats(sectionId) {
+    const section = document.querySelector(`.section[data-section="${sectionId}"]`);
+    if (!section) return { total: 0, filled: 0, na: 0, satisfied: 0, reviewed: false };
+    const fields = section.querySelectorAll('[data-key]');
+    let total = 0, filled = 0, na = 0;
+    fields.forEach(f => {
+      if (f.dataset.key.endsWith('.spacer')) return;
+      if (f.disabled && !isNA(f.dataset.key)) return;
+      total++;
+      if (isNA(f.dataset.key)) na++;
+      else if (isFieldFilled(f)) filled++;
+    });
+    return { total, filled, na, satisfied: filled + na, reviewed: isReviewed(sectionId) };
+  }
+
+  function getOverallStats() {
+    let total = 0, filled = 0, na = 0;
+    const ids = [];
+    Object.values(sectionsByMode).forEach(arr => arr.forEach(s => ids.push(s.id)));
+    ids.forEach(sid => {
+      if (sid === 'print' || sid === 'institution-directory') return;
+      const stats = getSectionStats(sid);
+      total += stats.total;
+      filled += stats.filled;
+      na += stats.na;
+    });
+    return { total, filled, na, satisfied: filled + na };
+  }
+
+  // ---------- Status panel ----------
+  function toggleStatusPanel(e) {
+    if (e) e.stopPropagation();
+    const panel = document.getElementById('statusPanel');
+    if (!panel) return;
+    renderStatusPanel();
+    panel.classList.toggle('open');
+    const reqPanel = document.getElementById('requiredPanel');
+    if (reqPanel) reqPanel.classList.remove('open');
+  }
+
+  function refreshStatusChip() {
+    const chip = document.getElementById('statusChip');
+    if (!chip) return;
+    const o = getOverallStats();
+    const pct = o.total === 0 ? 0 : Math.round(100 * o.satisfied / o.total);
+    chip.textContent = `${pct}% complete`;
+    chip.classList.toggle('complete', pct === 100);
+  }
+
+  function renderStatusPanel() {
+    const panel = document.getElementById('statusPanel');
+    if (!panel) return;
+    const o = getOverallStats();
+    const pct = o.total === 0 ? 0 : Math.round(100 * o.satisfied / o.total);
+    let html = `
+      <div class="status-panel-title">Workbook Status</div>
+      <div class="status-overall">
+        <div class="status-overall-pct">${pct}% complete</div>
+        <div class="status-bar-track"><div class="status-bar-fill ${pct === 100 ? 'complete' : ''}" style="width:${pct}%"></div></div>
+        <div class="status-overall-detail">${o.satisfied} of ${o.total} fields satisfied Â· ${o.filled} filled Â· ${o.na} marked N/A</div>
+      </div>
+    `;
+    const modeLabels = { facts: 'Facts', decisions: 'Decisions', notes: 'Notes' };
+    ['facts', 'decisions', 'notes'].forEach(mode => {
+      const sections = sectionsByMode[mode] || [];
+      html += `<div class="status-group"><div class="status-group-title">${modeLabels[mode]}</div>`;
+      sections.forEach(s => {
+        if (s.id === 'institution-directory') return;
+        const stats = getSectionStats(s.id);
+        const sPct = stats.total === 0 ? 0 : Math.round(100 * stats.satisfied / stats.total);
+        const complete = stats.reviewed || (stats.total > 0 && stats.satisfied >= stats.total);
+        let countText;
+        if (stats.reviewed) countText = 'Reviewed âœ“';
+        else if (stats.total === 0) countText = 'â€”';
+        else countText = `${stats.satisfied}/${stats.total}${stats.na > 0 ? ` (${stats.na} N/A)` : ''}`;
+        html += `
+          <button class="status-row" data-jump-section="${escapeAttr(s.id)}">
+            <div class="status-row-top">
+              <span class="status-row-label">${escapeHtml(s.label)}</span>
+              <span class="status-row-count ${complete ? 'complete' : ''}">${escapeHtml(countText)}</span>
+            </div>
+            <div class="status-bar-track"><div class="status-bar-fill ${complete ? 'complete' : ''}" style="width:${complete ? 100 : sPct}%"></div></div>
+          </button>
+        `;
+      });
+      html += `</div>`;
+    });
+    panel.innerHTML = html;
+    panel.querySelectorAll('[data-jump-section]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.jumpSection;
+        const section = document.querySelector(`.section[data-section="${sid}"]`);
+        if (section) {
+          const mode = section.dataset.mode;
+          if (mode && mode !== currentMode) switchMode(mode);
+          if (sid !== currentSection) showSection(sid);
+        }
+        panel.classList.remove('open');
+      });
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const panel = document.getElementById('statusPanel');
+    const chip = document.getElementById('statusChip');
+    if (!panel || !panel.classList.contains('open')) return;
+    if (panel.contains(e.target)) return;
+    if (chip && chip.contains(e.target)) return;
+    panel.classList.remove('open');
+  });
+
+  // ---------- One-time migrations ----------
+  function archiveSnapshot(label) {
+    try {
+      const raw = localStorage.getItem(ROLLING_KEY);
+      let rolling = raw ? JSON.parse(raw) : [];
+      rolling.push({ timestamp: Date.now(), state: JSON.parse(JSON.stringify(state)), label: label });
+      while (rolling.length > ROLLING_MAX) rolling.shift();
+      localStorage.setItem(ROLLING_KEY, JSON.stringify(rolling));
+    } catch (e) { console.error('archive snapshot failed', e); }
+  }
+
+  function migrateFidelityConsolidation() {
+    const cash = getNestedValue(state, 'facts.assets.cash');
+    if (!Array.isArray(cash) || !cash[1] || cash[1].accountNumber !== 'Z20441231') return false;
+    if (!state.__archive) state.__archive = {};
+    state.__archive.fidelityMergeBackup = {
+      timestamp: Date.now(),
+      cash: JSON.parse(JSON.stringify(cash)),
+      taxable: JSON.parse(JSON.stringify(getNestedValue(state, 'facts.assets.taxable') || []))
+    };
+    const newCash = [cash[0]].concat(cash.slice(2));
+    setNestedValue(state, 'facts.assets.cash', newCash);
+    const taxable = getNestedValue(state, 'facts.assets.taxable');
+    if (Array.isArray(taxable) && taxable[0]) {
+      const oldNotes = taxable[0].notes || '';
+      if (!oldNotes.includes('Z20441231')) {
+        taxable[0].notes = 'Joint WROS at Fidelity Z20441231. ~$40K equity (VTI/VXUS/VTV plus QQQ legacy) and ~$55K cash / money market within the same account.';
+      }
+    }
+    return true;
+  }
+
+  function runMigrations() {
+    let migrated = false;
+    if (migrateFidelityConsolidation()) {
+      archiveSnapshot('pre-fidelity-merge');
+      migrated = true;
+    }
+    if (migrated) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.error('migration save failed', e); }
+    }
+  }
+
+  // ---------- Institution Directory ----------
+  const _capitalOneEntry = {
+    name: 'Capital One',
+    phone: '877-383-4802',
+    altPhone: '800-227-4825 (1-800-CAPITAL â€” card servicing)',
+    website: 'capitalone.com',
+    mail: 'PO Box 85123, Richmond, VA 23285 (Bank by Mail)',
+    role: 'Banking, credit cards, and online savings (360 Checking / 360 Performance Savings).',
+    verified: '2026-05-07'
+  };
+  const _openbankEntry = {
+    name: 'Openbank (Santander)',
+    phone: '833-833-8305',
+    website: 'openbank.us',
+    mail: 'Santander Bank, MA1-MB3-01-06, 2 Morrissey Boulevard, Boston, MA 02125',
+    role: 'Online high-yield savings, US division of Santander. Customer service Monâ€“Sat 8amâ€“9pm ET. Primary contact via the Openbank app.',
+    verified: '2026-05-07'
+  };
+  const _etradeEntry = {
+    name: 'E*TRADE from Morgan Stanley',
+    phone: '800-387-2331',
+    altPhone: '855-432-6834 (Designated Brokerage, Mâ€“F 9â€“6 ET)',
+    website: 'us.etrade.com',
+    mail: 'PO Box 484, Jersey City, NJ 07303-0484',
+    role: 'Brokerage and retirement accounts. Custodian under Morgan Stanley.',
+    verified: '2026-05-07'
+  };
+  const _my529Entry = {
+    name: 'Utah my529',
+    phone: '800-418-2551',
+    altPhone: '801-321-7188 (local)',
+    email: 'info@my529.org',
+    website: 'my529.org',
+    mail: 'PO Box 145100, Salt Lake City, UT 84114-5100',
+    role: '529 college savings plan administrator.',
+    verified: '2026-05-07'
+  };
+  const _bphEntry = {
+    name: 'BPH Insurance (Burgin Platner & Co.)',
+    phone: '617-472-3000',
+    altPhone: '617-691-2630',
+    email: 'info@bphins.com',
+    website: 'bphins.com',
+    mail: '14 Franklin Street, Quincy, MA 02169',
+    role: 'Independent insurance broker. Home, auto, umbrella.',
+    verified: '2026-05-07'
+  };
+  const INSTITUTION_DIRECTORY = {
+    'fidelity': {
+      name: 'Fidelity Investments',
+      phone: '800-835-5097',
+      altPhone: '800-343-3548 (24/7 main)',
+      website: 'fidelity.com',
+      mail: 'P.O. Box 770001, Cincinnati, OH 45277-0036',
+      role: 'Custodian for brokerage and IRA accounts. Use 800-835-5097 for existing-client servicing. PO Box suffix varies by account type â€” confirm from statement.',
+      verified: '2026-05-07'
+    },
+    'rocket mortgage': {
+      name: 'Rocket Mortgage',
+      phone: '800-476-2538',
+      altPhone: '888-452-8179 (new loans)',
+      website: 'rocketmortgage.com',
+      mail: 'PO Box 650783, Dallas, TX 75265',
+      role: 'Mortgage loan servicer. Use the payment address on your most recent statement.',
+      verified: '2026-05-07'
+    },
+    'bluerock': {
+      name: 'Bluerock',
+      phone: '888-558-1031',
+      altPhone: '212-843-1601 (corporate HQ)',
+      website: 'bluerock.com',
+      mail: '27777 Franklin Road, Suite 900, Southfield, MI 48034',
+      role: 'Sponsor of the BR Flats 170 DST. Investor Relations is the right contact point for DST holders.',
+      verified: '2026-05-07'
+    },
+    'capital one': _capitalOneEntry,
+    'openbank': _openbankEntry,
+    'open bank': _openbankEntry,
+    'etrade': _etradeEntry,
+    'e*trade': _etradeEntry,
+    'e trade': _etradeEntry,
+    'my529': _my529Entry,
+    'utah my529': _my529Entry,
+    'bph insurance': _bphEntry,
+    'bph': _bphEntry
+  };
+
+  function findReferencedInstitutions() {
+    const found = new Map();
+    const scan = (obj) => {
+      if (obj == null) return;
+      if (typeof obj === 'string') {
+        const lower = obj.toLowerCase();
+        Object.keys(INSTITUTION_DIRECTORY).forEach(key => {
+          if (lower.includes(key)) {
+            const entry = INSTITUTION_DIRECTORY[key];
+            if (!found.has(entry.name)) found.set(entry.name, entry);
+          }
+        });
+      } else if (typeof obj === 'object') {
+        Object.values(obj).forEach(scan);
+      }
+    };
+    scan(state);
+    return Array.from(found.values());
+  }
+
+  function renderInstitutionDirectory() {
+    const container = document.getElementById('institutionDirectory');
+    if (!container) return;
+    const entries = findReferencedInstitutions();
+    if (entries.length === 0) {
+      container.innerHTML = '<div class="institution-empty">No recognized institutions in your data yet. As you fill in institution names in Facts, contact info will appear here.</div>';
+      return;
+    }
+    container.innerHTML = entries.map(e => {
+      const rows = [
+        e.phone ? `<div class="institution-card-row"><span class="institution-card-label">Phone</span><span class="institution-card-value">${escapeHtml(e.phone)}</span></div>` : '',
+        e.altPhone ? `<div class="institution-card-row"><span class="institution-card-label">Alt phone</span><span class="institution-card-value">${escapeHtml(e.altPhone)}</span></div>` : '',
+        e.email ? `<div class="institution-card-row"><span class="institution-card-label">Email</span><span class="institution-card-value">${escapeHtml(e.email)}</span></div>` : '',
+        e.website ? `<div class="institution-card-row"><span class="institution-card-label">Web</span><span class="institution-card-value">${escapeHtml(e.website)}</span></div>` : '',
+        e.mail ? `<div class="institution-card-row"><span class="institution-card-label">Mail</span><span class="institution-card-value">${escapeHtml(e.mail)}</span></div>` : ''
+      ].filter(Boolean).join('');
+      const footer = e.verified
+        ? `<div class="institution-card-verify">Verified ${escapeHtml(e.verified)} via ${escapeHtml(e.website)}.</div>`
+        : `<div class="institution-card-verify">Verify before relying on this contact info.</div>`;
+      return `
+        <div class="institution-card">
+          <div class="institution-card-header">${escapeHtml(e.name)}</div>
+          ${rows}
+          ${e.role ? `<div class="institution-card-role">${escapeHtml(e.role)}</div>` : ''}
+          ${footer}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---------- Mode/section navigation ----------
+  const sectionsByMode = {
+    facts: [
+      { id: 'family', label: 'Family Information' },
+      { id: 'assets', label: 'Assets & Accounts' },
+      { id: 'liabilities', label: 'Liabilities' },
+      { id: 'insurance', label: 'Insurance' },
+      { id: 'business', label: 'Business Interests' },
+      { id: 'documents', label: 'Existing Documents' },
+      { id: 'beneficiaries', label: 'Beneficiary Audit' }
+    ],
+    decisions: [
+      { id: 'guardianship', label: 'Guardianship' },
+      { id: 'trustees', label: 'Trustees & Executors' },
+      { id: 'healthcare', label: 'Healthcare Proxies' },
+      { id: 'poa', label: 'Powers of Attorney' },
+      { id: 'distribution', label: 'Distribution Structure' },
+      { id: 'bequests', label: 'Specific Bequests' },
+      { id: 'funeral', label: 'Funeral Preferences' }
+    ],
+    notes: [
+      { id: 'notes-general', label: 'General Notes' },
+      { id: 'letter-of-intent', label: 'Letter of Intent' },
+      { id: 'institution-directory', label: 'Institution Directory' }
+    ],
+    print: [
+      { id: 'print', label: 'Print & Export' }
+    ]
+  };
+
+  let currentMode = 'facts';
+  let currentSection = 'family';
+
+  function renderSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const sections = sectionsByMode[currentMode];
+    const modeLabel = {
+      facts: 'Facts (7 sections)',
+      decisions: 'Decisions (7 sections)',
+      notes: 'Notes',
+      print: 'Output'
+    }[currentMode];
+    sidebar.innerHTML = `
+      <div class="sidebar-label">${modeLabel}</div>
+      <ul class="sidebar-list">
+        ${sections.map(s => {
+          const stats = getSectionStats(s.id);
+          const complete = stats.reviewed || (stats.total > 0 && stats.satisfied >= stats.total);
+          let count = '';
+          if (stats.total > 0) {
+            if (stats.reviewed) count = 'âœ“';
+            else count = `${stats.satisfied}/${stats.total}`;
+          }
+          return `
+            <li>
+              <button class="sidebar-link ${s.id === currentSection ? 'active' : ''}" data-section="${s.id}">
+                <span class="completion-dot ${getSectionCompletion(s.id)}"></span>
+                <span class="sidebar-link-label">${s.label}</span>
+                ${count ? `<span class="sidebar-link-count ${complete ? 'complete' : ''}">${count}</span>` : ''}
+              </button>
+            </li>
+          `;
+        }).join('')}
+      </ul>
+    `;
+    sidebar.querySelectorAll('.sidebar-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        showSection(btn.dataset.section);
+      });
+    });
+  }
+
+  function getSectionCompletion(sectionId) {
+    const stats = getSectionStats(sectionId);
+    if (stats.reviewed) return 'complete';
+    if (stats.total === 0) return '';
+    if (stats.satisfied === 0) return '';
+    if (stats.satisfied >= stats.total) return 'complete';
+    return 'partial';
+  }
+
+  function showSection(sectionId) {
+    currentSection = sectionId;
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const target = document.querySelector(`.section[data-section="${sectionId}"]`);
+    if (target) target.classList.add('active');
+    renderSidebar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function switchMode(mode) {
+    currentMode = mode;
+    currentSection = sectionsByMode[mode][0].id;
+    document.querySelectorAll('.modetab').forEach(t => {
+      t.classList.toggle('active', t.dataset.mode === mode);
+    });
+    showSection(currentSection);
+  }
+
+  // ---------- Generic repeater (cash, taxable, retirement, real estate, alternatives, other assets, mortgages) ----------
+  const REPEATER_SCHEMAS = {
+    cash: {
+      stateKey: 'facts.assets.cash',
+      title: 'Cash Account',
+      rows: [
+        [{key:'institution', label:'Institution'}, {key:'accountNumber', label:'Account Number / Last 4'}],
+        [{key:'balance', label:'Current Balance'},
+         {key:'ownership', label:'Ownership', type:'select', options:['Joint','Primary only','Spouse only']},
+         {key:'beneficiary', label:'Beneficiary'}]
+      ]
+    },
+    taxable: {
+      stateKey: 'facts.assets.taxable',
+      title: 'Taxable Brokerage',
+      rows: [
+        [{key:'institution', label:'Institution'}, {key:'accountNumber', label:'Account Number'}],
+        [{key:'balance', label:'Current Value'},
+         {key:'ownership', label:'Ownership', type:'select', options:['Joint WROS','Primary only','Spouse only']},
+         {key:'beneficiary', label:'Beneficiary (TOD)'}],
+        [{key:'notes', label:'Notes'}]
+      ]
+    },
+    retirement: {
+      stateKey: 'facts.assets.retirement',
+      title: 'Retirement Account',
+      rows: [
+        [{key:'institution', label:'Institution'}, {key:'accountNumber', label:'Account Number'}],
+        [{key:'balance', label:'Current Value'}, {key:'owner', label:'Owner'}, {key:'sponsor', label:'Plan Sponsor'}],
+        [{key:'primaryBeneficiary', label:'Primary Beneficiary'}, {key:'contingentBeneficiary', label:'Contingent Beneficiary'}]
+      ]
+    },
+    realEstate: {
+      stateKey: 'facts.assets.realEstate',
+      title: 'Property',
+      rows: [
+        [{key:'address', label:'Property Address'}],
+        [{key:'value', label:'Current Estimated Value'}, {key:'mortgageBalance', label:'Mortgage Balance'}, {key:'equity', label:'Equity'}],
+        [{key:'mortgageRate', label:'Mortgage Rate'}, {key:'mortgageLender', label:'Mortgage Lender'}, {key:'mortgageLoanNumber', label:'Mortgage Loan #'}],
+        [{key:'titleType', label:'Title / Ownership'}]
+      ]
+    },
+    alternatives: {
+      stateKey: 'facts.assets.alternatives',
+      title: 'Alternative Investment',
+      rows: [
+        [{key:'sponsor', label:'Sponsor / Platform'}, {key:'identifier', label:'ID / Reference'}],
+        [{key:'invested', label:'Original Investment'}, {key:'currentValue', label:'Current Estimated Value'}, {key:'ownership', label:'Ownership %'}],
+        [{key:'titleType', label:'Title / Ownership Form'}],
+        [{key:'notes', label:'Notes', type:'textarea'}]
+      ]
+    },
+    otherAssets: {
+      stateKey: 'facts.assets.otherAssets',
+      title: 'Asset',
+      rows: [
+        [{key:'description', label:'Description'}, {key:'value', label:'Estimated Value'}],
+        [{key:'notes', label:'Notes'}]
+      ]
+    },
+    mortgages: {
+      stateKey: 'facts.liabilities.mortgages',
+      title: 'Mortgage',
+      rows: [
+        [{key:'lender', label:'Lender'}, {key:'loanNumber', label:'Loan Number'}],
+        [{key:'balance', label:'Current Balance'}, {key:'rate', label:'Rate'}, {key:'term', label:'Term'}],
+        [{key:'originationDate', label:'Origination Date', type:'date'}, {key:'maturityDate', label:'Maturity Date', type:'date'}],
+        [{key:'payment', label:'Monthly Payment (P&I)'}]
+      ]
+    },
+    creditCards: {
+      stateKey: 'facts.liabilities.creditCards',
+      title: 'Credit Card',
+      rows: [
+        [{key:'issuer', label:'Issuer / Network'}, {key:'last4', label:'Card Last 4'}],
+        [{key:'owner', label:'Owner', type:'select', options:['Joint','Primary','Spouse']},
+         {key:'autopay', label:'Autopay', type:'select', options:['Full balance monthly','Statement minimum','Custom amount','None']},
+         {key:'monthlyVolume', label:'Typical Monthly Volume'}],
+        [{key:'notes', label:'Notes'}]
+      ]
+    }
+  };
+
+  function renderRepeaterInput(field, stateKey, idx) {
+    const dataKey = `${stateKey}.${idx}.${field.key}`;
+    if (field.type === 'select') {
+      return `<select data-key="${dataKey}">${field.options.map(o => `<option>${o}</option>`).join('')}</select>`;
+    }
+    if (field.type === 'textarea') {
+      return `<textarea data-key="${dataKey}" rows="2"></textarea>`;
+    }
+    if (field.type === 'date') {
+      return `<input type="date" data-key="${dataKey}">`;
+    }
+    return `<input type="text" data-key="${dataKey}">`;
+  }
+
+  function createRepeaterCard(schemaKey, idx, removable) {
+    const schema = REPEATER_SCHEMAS[schemaKey];
+    if (!schema) return null;
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    let html = `
+      <div class="item-card-header">
+        <span class="item-card-title">${schema.title}</span>
+        ${removable ? `<button class="item-remove" onclick="removeRepeaterItem('${schemaKey}', this)">Remove</button>` : ''}
+      </div>
+    `;
+    schema.rows.forEach(row => {
+      if (row.length === 1) {
+        html += `<div class="field"><label>${row[0].label}</label>${renderRepeaterInput(row[0], schema.stateKey, idx)}</div>`;
+      } else {
+        const wrap = row.length === 3 ? 'field-row-3' : 'field-row';
+        html += `<div class="${wrap}">`;
+        row.forEach(f => {
+          html += `<div class="field"><label>${f.label}</label>${renderRepeaterInput(f, schema.stateKey, idx)}</div>`;
+        });
+        html += `</div>`;
+      }
+    });
+    card.innerHTML = html;
+    return card;
+  }
+
+  function addRepeaterItem(schemaKey) {
+    const schema = REPEATER_SCHEMAS[schemaKey];
+    if (!schema) return;
+    const button = document.querySelector(`[data-add-repeater="${schemaKey}"]`);
+    if (!button) return;
+    const parent = button.parentElement;
+    const idx = parent.querySelectorAll('.item-card').length;
+    const card = createRepeaterCard(schemaKey, idx, true);
+    parent.insertBefore(card, button);
+    bindFieldsIn(card);
+    addNAToggles(card);
+  }
+
+  function removeRepeaterItem(schemaKey, button) {
+    if (!confirm('Remove this entry?')) return;
+    const schema = REPEATER_SCHEMAS[schemaKey];
+    if (!schema) return;
+    const card = button.closest('.item-card');
+    const parent = card.parentElement;
+    card.remove();
+    const cards = parent.querySelectorAll('.item-card');
+    const newArr = [];
+    cards.forEach((c, newIdx) => {
+      const item = {};
+      c.querySelectorAll('[data-key]').forEach(input => {
+        const fieldName = input.dataset.key.split('.').pop();
+        input.dataset.key = `${schema.stateKey}.${newIdx}.${fieldName}`;
+        if (input.value !== '' && input.value !== undefined) item[fieldName] = input.value;
+      });
+      newArr.push(item);
+    });
+    setNestedValue(state, schema.stateKey, newArr);
+    saveState();
+  }
+
+  function hydrateRepeaters() {
+    Object.keys(REPEATER_SCHEMAS).forEach(schemaKey => {
+      const schema = REPEATER_SCHEMAS[schemaKey];
+      const button = document.querySelector(`[data-add-repeater="${schemaKey}"]`);
+      if (!button) return;
+      const parent = button.parentElement;
+      const arr = getNestedValue(state, schema.stateKey) || [];
+      const staticCount = parent.querySelectorAll('.item-card').length;
+      for (let i = staticCount; i < arr.length; i++) {
+        if (arr[i]) {
+          const card = createRepeaterCard(schemaKey, i, true);
+          parent.insertBefore(card, button);
+        }
+      }
+    });
+  }
+
+  // ---------- Export / Import ----------
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const date = new Date().toISOString().split('T')[0];
+    a.href = url;
+    a.download = `estate_workbook_${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        state = JSON.parse(e.target.result);
+        saveState();
+        bindFields();
+        renderSidebar();
+        alert('Data imported successfully.');
+      } catch (err) {
+        alert('Failed to import file. Make sure it is a valid JSON export.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Init ----------
+  function init() {
+    loadState();
+    runMigrations();
+    hydrateSiblings();
+    hydrateRepeaters();
+    applyRequiredAttrs();
+    markRequiredAsterisks();
+    bindFields();
+    addNAToggles();
+    addReviewStamps();
+    refreshStatusChip();
+    renderSidebar();
+    document.querySelectorAll('.modetab').forEach(t => {
+      t.addEventListener('click', () => switchMode(t.dataset.mode));
+    });
+    showSection(currentSection);
+    saveState(); // Persist any pre-populated values on first load
+  }
+
+  init();
+</script>
+
+</body>
+</html>
